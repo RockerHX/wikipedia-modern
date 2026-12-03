@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Wikipedia Modern",
+  "version": "0.1.0",
+  "description": "A modern reading experience for Wikipedia.",
+  "content_scripts": [
+    {
+      "matches": ["https://*.wikipedia.org/wiki/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"]
+    }
+  ]
+}
