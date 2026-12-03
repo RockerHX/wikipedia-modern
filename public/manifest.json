@@ -3,9 +3,10 @@
   "name": "Wikipedia Modern",
   "version": "0.1.0",
   "description": "A modern reading experience for Wikipedia.",
+  "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": ["https://*.wikipedia.org/wiki/*"],
+      "matches": ["https://*.wikipedia.org/wiki/*", "https://*.wikipedia.org/zh-*/*"],
       "js": ["content.js"],
       "css": ["styles.css"]
     }

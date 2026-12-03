@@ -1,0 +1,84 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const fixture = `<!doctype html>
+<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"></head>
+<body class="ns-0 action-view skin-vector skin-vector-2022">
+  <div class="vector-header-container">Original header</div>
+  <div class="mw-page-container"><div class="mw-page-container-inner"><div class="mw-content-container">
+    <main id="content"><header class="vector-page-titlebar"><h1 id="firstHeading"><span class="mw-page-title-main">测试条目</span></h1></header>
+    <div id="bodyContent"><div id="mw-content-text"><div class="mw-parser-output">
+      <table class="infobox" style="float:right"><tbody><tr><th>信息框</th></tr><tr><td>资料内容</td></tr></tbody></table>
+      <p>正文与<a href="#cite_note-1">引用</a>保持原样。</p>
+      <img class="mw-file-element" width="1000" height="100" alt="大图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100'/%3E">
+      <table class="wikitable"><tbody><tr><td style="min-width:1000px">宽表格内容</td></tr></tbody></table>
+      <div style="height:900px"></div>
+      <h2 id="早年">早年<span class="mw-editsection">[编辑]</span></h2><p>章节内容。</p>
+      <h3><span id="研究">研究</span></h3><p>兼容旧版锚点。</p>
+      <div style="height:900px"></div><ol><li id="cite_note-1">引用来源</li></ol>
+    </div></div></div></main>
+  </div></div></div>
+</body></html>`;
+
+const openArticle = async (page: Page, html = fixture): Promise<void> => {
+  await page.route("https://zh.wikipedia.org/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
+  // Browser-level behavior checks; the storage substitute avoids relying on extension loading flags in Chrome.
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "chrome", {
+      configurable: true,
+      value: { storage: { local: {
+        get: async () => ({ theme: localStorage.getItem("test-theme") }),
+        set: async ({ theme }: { theme: string }) => localStorage.setItem("test-theme", theme),
+      } } },
+    });
+  });
+  await page.goto("https://zh.wikipedia.org/wiki/测试条目");
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+};
+
+test("目录跳转保留中文锚点和引用，返回原版保留正文", async ({ page }) => {
+  await openArticle(page);
+  const article = page.locator("#mw-content-text");
+  const text = await article.textContent();
+  await expect(page.locator("body")).toHaveClass(/wm-active/);
+  await expect(page.locator(".wm-sidebar")).not.toContainText("编辑");
+  await page.getByRole("link", { name: "早年", exact: true }).click();
+  await expect(page).toHaveURL(/#%E6%97%A9%E5%B9%B4$/);
+  await expect(page.getByRole("link", { name: "早年", exact: true })).toHaveAttribute("aria-current", "location");
+  await page.getByRole("link", { name: "研究", exact: true }).click();
+  await expect(page).toHaveURL(/#%E7%A0%94%E7%A9%B6$/);
+  await page.getByRole("button", { name: "查看原版" }).click();
+  await expect(page.locator(".vector-header-container")).toBeVisible();
+  await expect(page.locator("html")).toHaveClass("skin-theme-clientpref-day");
+  expect(await article.textContent()).toBe(text);
+  await page.getByRole("button", { name: "现代阅读" }).click();
+  await expect(page.locator(".wm-header")).toBeVisible();
+  await expect(page.locator('a[href="#cite_note-1"]')).toHaveText("引用");
+});
+
+test("主题设置在刷新后保留", async ({ page }) => {
+  await openArticle(page);
+  await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "dark");
+  await page.getByRole("button", { name: "切换明暗主题" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
+  await page.reload();
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+  await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
+});
+
+test("窄窗口可操作且正文不会超出视口", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openArticle(page);
+  await expect(page.locator(".wm-sidebar")).toBeHidden();
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const bounds = await page.locator("#firstHeading").boundingBox();
+  expect(bounds?.x).toBeGreaterThanOrEqual(20);
+});
+
+test("编辑页面不应用阅读布局", async ({ page }) => {
+  await openArticle(page, fixture.replace("action-view", "action-edit"));
+  await expect(page.locator("body")).not.toHaveClass(/wm-active/);
+  await expect(page.locator(".wm-header")).toHaveCount(0);
+});
