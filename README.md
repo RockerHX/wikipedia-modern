@@ -2,7 +2,7 @@
 
 A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
 
-[Download the latest release](https://github.com/RockerHX/wikipedia-modern/releases/latest/download/wikipedia-modern.zip) · [Changelog](CHANGELOG.md)
+[GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -13,8 +13,8 @@ A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
 
 ## Install
 
-Download and unzip the latest release. In Chrome, open `chrome://extensions`, enable Developer mode,
-and load the extracted folder with **Load unpacked**.
+Download and unzip a release. In Chrome, open `chrome://extensions`, enable Developer mode, and load
+the extracted folder with **Load unpacked**.
 
 ## Development
 
