@@ -239,8 +239,36 @@ body.wm-active #mw-content-text .wikitable {
   max-width: 100%;
   overflow-x: auto;
 }
+body.wm-active #mw-content-text .wikitable.succession-box {
+  display: table;
+  width: auto;
+  margin: 0.5em auto;
+  overflow: visible;
+}
+body.wm-active[data-wm-theme="dark"] #mw-content-text .wikitable.succession-box th[style*="#FFFF00" i] {
+  background-color: #40391f !important;
+  color: #f0df9f;
+}
 body.wm-active #mw-content-text .wikitable th {
   background: var(--wm-hover);
+  color: var(--wm-heading);
+}
+body.wm-active #mw-content-text .mw-parser-output .navbox {
+  margin: 10px 0;
+  padding: 0 !important;
+  border: 0;
+  border-block: 1px solid var(--wm-border);
+  border-radius: 0;
+  background: transparent;
+}
+body.wm-active #mw-content-text .navbox .navbox-inner {
+  border: 0;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--wm-text);
+}
+body.wm-active #mw-content-text .navbox .navbox-title {
+  background: transparent;
   color: var(--wm-heading);
 }
 body.wm-active :is(.thumbcaption, figcaption, .reflist, .catlinks, #footer) {

@@ -11,6 +11,8 @@ const fixture = `<!doctype html>
       <p>正文与<a href="#cite_note-1">引用</a>保持原样。</p>
       <img class="mw-file-element" width="1000" height="100" alt="大图" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100'/%3E">
       <table class="wikitable"><tbody><tr><td style="min-width:1000px">宽表格内容</td></tr></tbody></table>
+      <table class="wikitable succession-box" style="width:auto;margin:0.5em auto"><tbody><tr><th colspan="3" style="background:#FFFF00">纪录</th></tr><tr><td>上一纪录</td><td>世界首富</td><td>下一纪录</td></tr></tbody></table>
+      <div class="navbox" style="padding:3px"><table class="navbox-inner mw-collapsible mw-collapsed"><tbody><tr><th class="navbox-title">相关条目</th></tr></tbody></table></div>
       <div style="height:900px"></div>
       <h2 id="早年">早年<span class="mw-editsection">[编辑]</span></h2><p>章节内容。</p>
       <h3><span id="研究">研究</span></h3><p>兼容旧版锚点。</p>
@@ -75,6 +77,20 @@ test("窄窗口可操作且正文不会超出视口", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const bounds = await page.locator("#firstHeading").boundingBox();
   expect(bounds?.x).toBeGreaterThanOrEqual(20);
+});
+
+test("记录表与折叠导航适配 Linear 风格", async ({ page }) => {
+  await openArticle(page);
+  const record = page.locator(".succession-box");
+  const header = record.locator("th");
+  const navbox = page.locator(".navbox");
+  await expect(record).toHaveCSS("display", "table");
+  expect((await record.boundingBox())?.width).toBeLessThan((await page.locator("#mw-content-text").boundingBox())!.width);
+  await expect(header).toHaveCSS("background-color", "rgb(64, 57, 31)");
+  await expect(navbox).toHaveCSS("border-radius", "0px");
+  await expect(navbox).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.getByRole("button", { name: "切换明暗主题" }).click();
+  await expect(header).toHaveCSS("background-color", "rgb(255, 255, 0)");
 });
 
 test("编辑页面不应用阅读布局", async ({ page }) => {
