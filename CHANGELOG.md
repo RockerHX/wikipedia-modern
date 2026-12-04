@@ -1,0 +1,12 @@
+# Changelog
+
+## [0.1.0] - 2026-12-04
+
+### Added
+
+- Linear-inspired reading layout for Wikipedia article pages using the Vector skin.
+- Dark and light themes with a locally saved preference.
+- Chapter navigation with the current section highlighted, plus Wikipedia search.
+- Restyled article typography, infoboxes, tables, and collapsed navigation templates.
+- Original-view switch for returning to Wikipedia's interface and tools.
+- Development-only view switcher and visual content inspector.

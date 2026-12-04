@@ -32,7 +32,7 @@ For the on-page development controls, build with `pnpm build --mode development`
 The inspector compares visible article content and structure, reports hidden original controls
 separately, and can locate unexpected hidden elements.
 
-Use `pnpm dev` to rebuild after source changes, then reload the extension and the Wikipedia tab.
+After source changes, rebuild with `pnpm build --mode development`, then reload the extension and the Wikipedia tab.
 After manifest changes, reload the extension before refreshing the article.
 
 Browser tests use an installed Google Chrome and a local Wikipedia-shaped fixture. They substitute
@@ -40,6 +40,11 @@ the storage API and check navigation, theme persistence, restoration and narrow 
 They do not verify Chrome's extension installation itself.
 The development-mode matrix covers Chinese and English biographies, math and wide-table articles across
 1440px, 900px and 390px viewports in both themes.
+
+## GitHub CI
+
+Pull requests and pushes to `main` run the development build, type check, and browser tests. Each run also
+uploads a production `wikipedia-modern.zip` artifact, available from the Actions run for 30 days.
 
 ## Preview
 
