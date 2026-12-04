@@ -2,13 +2,10 @@
   "name": "wikipedia-modern",
   "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
   "type": "module",
   "scripts": {
-    "dev": "vite build --watch",
     "build": "vite build",
-    "typecheck": "tsc --noEmit",
-    "test": "pnpm build && playwright test"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
