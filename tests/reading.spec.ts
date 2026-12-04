@@ -100,3 +100,20 @@ test("开发工具条往返切换时保留阅读位置", async ({ page }) => {
   expect(Math.abs(await page.evaluate(() => window.scrollY) - initialScroll)).toBeLessThanOrEqual(1);
   await expect(page.getByRole("button", { name: "查看原版" })).toBeEnabled();
 });
+
+test("内容检查列出新版隐藏的条目元素并支持定位", async ({ page }) => {
+  await openArticle(page);
+  const toggle = page.getByRole("button", { name: "检查页面" });
+  test.skip(!(await toggle.count()), "requires a development-mode bundle");
+  await toggle.click();
+  await expect(page.locator(".wm-inspector-summary")).toContainText("正文结构检查通过");
+  await expect(page.locator(".wm-inspector")).toContainText("原站顶部栏");
+  await toggle.click();
+  await page.addStyleTag({ content: ".mw-parser-output > p:first-of-type { display: none !important; }" });
+  await toggle.click();
+  await expect(page.locator(".wm-inspector-summary")).toContainText("1 项需要复核");
+  const hidden = page.locator(".wm-inspector-warning.wm-inspector-locator");
+  await expect(hidden).toContainText("正文与引用保持原样");
+  await hidden.click();
+  await expect(page.locator(".mw-parser-output")).toHaveClass(/wm-inspector-highlight/);
+});

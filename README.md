@@ -8,6 +8,7 @@ A Manifest V3 Chrome extension with a Linear-inspired Wikipedia reading layout.
 - Fixed search bar and chapter navigation with the current section highlighted.
 - Restyled typography, infoboxes and tables; the article DOM and citation links remain intact.
 - “Original view” restores Wikipedia's interface for editing, language settings and other tools.
+- Development builds add a page-level switcher and content inspector for checking hidden article elements.
 
 Currently targets desktop Vector article views, including Chinese language variants.
 Other skins, the main page and editing pages keep their original appearance.
@@ -20,13 +21,16 @@ Requires Node.js 20.19+ or 22.12+ and pnpm 12.23.0.
 pnpm install
 pnpm build
 pnpm typecheck
-pnpm test
+pnpm build --mode development
+pnpm exec playwright test
 ```
 
 Load the generated `dist` directory from `chrome://extensions` with Developer mode enabled.
 
 For the on-page development controls, build with `pnpm build --mode development`. A regular
 `pnpm build` creates the user-facing extension without the development controls.
+The inspector compares visible article content and structure, reports hidden original controls
+separately, and can locate unexpected hidden elements.
 
 Use `pnpm dev` to rebuild after source changes, then reload the extension and the Wikipedia tab.
 After manifest changes, reload the extension before refreshing the article.

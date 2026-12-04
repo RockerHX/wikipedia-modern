@@ -31,6 +31,44 @@
 .wm-dev-toolbar button:focus-visible { outline: 2px solid #a3abff; outline-offset: 2px; }
 body.wm-development .wm-original-button,
 body.wm-development .wm-restore-button { display: none !important; }
+.wm-inspector:not([hidden]) {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 1050;
+  box-sizing: border-box;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 160px);
+  padding: 16px;
+  overflow: auto;
+  border: 1px solid #373840;
+  border-radius: 8px;
+  background: #17181d;
+  box-shadow: 0 12px 36px rgb(0 0 0 / 30%);
+  color: #d5d6de;
+  font: 13px/1.55 system-ui, sans-serif;
+}
+.wm-inspector > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wm-inspector h2 { margin: 0; color: #f0f0f3; font: 600 15px/1.4 system-ui, sans-serif; }
+.wm-inspector h3 { margin: 18px 0 8px; color: #a6a7b1; font: 500 11px/1.4 system-ui, sans-serif; }
+.wm-inspector button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wm-inspector-close { flex-shrink: 0; min-height: 28px; padding: 0 8px !important; border-radius: 5px !important; }
+.wm-inspector-close:hover, .wm-inspector-locator:hover { background: #282931; }
+.wm-inspector-summary { margin: 14px 0 0; color: #8fdaa8; font-weight: 600; }
+.wm-inspector-summary.is-warning { color: #f2c875; }
+.wm-inspector-row, .wm-inspector-warning { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #292a31; }
+.wm-inspector-row strong { color: #9da6ff; font-weight: 500; text-align: right; }
+.wm-inspector-warning { color: #f2c875; }
+.wm-inspector-warning strong { color: inherit; }
+.wm-inspector-warning.wm-inspector-locator { width: 100%; padding: 8px; border-radius: 5px; overflow-wrap: anywhere; }
+.wm-inspector-highlight { outline: 3px solid #e6b943 !important; outline-offset: 3px !important; }
 
 .wm-restore-button:not([hidden]) {
   position: fixed;
@@ -354,6 +392,9 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active #firstHeading { font-size: 29px; }
 }
 @media (max-width: 560px) {
+  .wm-dev-label { display: none; }
+  .wm-dev-toolbar { right: 8px; bottom: 8px; gap: 2px; padding: 4px; }
+  .wm-dev-toolbar button { padding: 0 7px; font-size: 11px; }
   body.wm-active .wm-brand { font-size: 0; }
   body.wm-active .wm-brand::before { margin: 0; font-size: 16px; }
   body.wm-active .wm-original-button { padding: 0 6px; font-size: 11px; }
