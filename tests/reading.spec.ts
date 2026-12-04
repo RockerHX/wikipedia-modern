@@ -19,8 +19,8 @@ const fixture = `<!doctype html>
   </div></div></div>
 </body></html>`;
 
-const openArticle = async (page: Page, html = fixture): Promise<void> => {
-  await page.route("https://zh.wikipedia.org/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
+const openArticle = async (page: Page, html = fixture, url = "https://zh.wikipedia.org/wiki/测试条目"): Promise<void> => {
+  await page.route("https://*.wikipedia.org/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
   // Browser-level behavior checks; the storage substitute avoids relying on extension loading flags in Chrome.
   await page.addInitScript(() => {
     Object.defineProperty(window, "chrome", {
@@ -31,7 +31,7 @@ const openArticle = async (page: Page, html = fixture): Promise<void> => {
       } } },
     });
   });
-  await page.goto("https://zh.wikipedia.org/wiki/测试条目");
+  await page.goto(url);
   await page.addStyleTag({ path: "dist/styles.css" });
   await page.addScriptTag({ path: "dist/content.js" });
 };
@@ -101,6 +101,18 @@ test("开发工具条往返切换时保留阅读位置", async ({ page }) => {
   await expect(page.getByRole("button", { name: "查看原版" })).toBeEnabled();
 });
 
+test("仅开发构建包含页面视觉工具", async ({ page }) => {
+  await openArticle(page);
+  const toolbar = page.locator(".wm-dev-toolbar");
+  if (await toolbar.count()) {
+    await expect(page.getByRole("button", { name: "查看原版" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "检查页面" })).toBeVisible();
+  } else {
+    await expect(toolbar).toHaveCount(0);
+    await expect(page.locator(".wm-inspector")).toHaveCount(0);
+  }
+});
+
 test("内容检查列出新版隐藏的条目元素并支持定位", async ({ page }) => {
   await openArticle(page);
   const toggle = page.getByRole("button", { name: "检查页面" });
@@ -117,3 +129,53 @@ test("内容检查列出新版隐藏的条目元素并支持定位", async ({ pa
   await hidden.click();
   await expect(page.locator(".mw-parser-output")).toHaveClass(/wm-inspector-highlight/);
 });
+
+const articleVariants = [
+  { name: "中文人物与信息框", url: "https://zh.wikipedia.org/wiki/测试条目", html: fixture, inspectLabel: "检查页面" },
+  {
+    name: "英文人物与信息框",
+    url: "https://en.wikipedia.org/wiki/Alan_Turing",
+    html: fixture.replace("zh-CN", "en").replaceAll("测试条目", "Alan Turing").replaceAll("信息框", "Infobox"),
+    inspectLabel: "Inspect page",
+  },
+  {
+    name: "数学公式与引用",
+    url: "https://en.wikipedia.org/wiki/Pythagorean_theorem",
+    html: fixture.replace("zh-CN", "en").replace("测试条目", "Pythagorean theorem").replace("<p>正文与", "<p><span class=\"mwe-math-element\"><math><mi>a</mi><mo>+</mo><mi>b</mi></math></span> 正文与"),
+    inspectLabel: "Inspect page",
+  },
+  {
+    name: "宽表格与大图",
+    url: "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
+    html: fixture.replace("zh-CN", "en").replace("测试条目", "Population table").replace("min-width:1000px", "min-width:1200px"),
+    inspectLabel: "Inspect page",
+  },
+] as const;
+
+for (const variant of articleVariants) {
+  test(`${variant.name} 在不同窗口和主题下保持可读`, async ({ page }) => {
+    await openArticle(page, variant.html, variant.url);
+    test.skip(!(await page.locator(".wm-dev-toolbar").count()), "requires a development-mode bundle");
+    const themeButton = page.getByRole("button", { name: /切换明暗主题|Toggle color theme/ });
+    const inspectorButton = page.getByRole("button", { name: variant.inspectLabel });
+    for (const viewport of [1440, 900, 390]) {
+      await page.setViewportSize({ width: viewport, height: 1000 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await page.evaluate(() => Math.max(...[...document.querySelectorAll("#mw-content-text img")].map((image) => image.getBoundingClientRect().width), 0) <= document.querySelector("#mw-content-text")!.getBoundingClientRect().width)).toBe(true);
+      if (viewport <= 800) await expect(page.locator(".wm-sidebar")).toBeHidden();
+      else await expect(page.locator(".wm-sidebar")).toBeVisible();
+      if (viewport <= 560) await expect(page.locator(".infobox").first()).toHaveCSS("float", "none");
+      if (variant.name === "宽表格与大图" && viewport <= 800) {
+        expect(await page.locator(".wikitable").first().evaluate((table) => table.scrollWidth > table.clientWidth)).toBe(true);
+      }
+      for (const theme of ["dark", "light"] as const) {
+        if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await themeButton.click();
+        await expect(page.locator("body")).toHaveAttribute("data-wm-theme", theme);
+        await inspectorButton.click();
+        await expect(page.locator(".wm-inspector-summary")).toContainText(/正文结构检查通过|Article structure looks intact/);
+        await expect(page.locator(".wm-inspector-summary")).not.toHaveClass(/is-warning/);
+        await inspectorButton.click();
+      }
+    }
+  });
+}

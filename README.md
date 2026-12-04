@@ -38,6 +38,8 @@ After manifest changes, reload the extension before refreshing the article.
 Browser tests use an installed Google Chrome and a local Wikipedia-shaped fixture. They substitute
 the storage API and check navigation, theme persistence, restoration and narrow layouts without network access.
 They do not verify Chrome's extension installation itself.
+The development-mode matrix covers Chinese and English biographies, math and wide-table articles across
+1440px, 900px and 390px viewports in both themes.
 
 ## Preview
 

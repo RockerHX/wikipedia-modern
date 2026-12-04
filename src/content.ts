@@ -155,8 +155,8 @@ const initialize = async (): Promise<void> => {
   const article = document.getElementById("mw-content-text");
   // shortcut: only desktop Vector article views; add other skins after the reading layout is validated.
   if (!body.matches(".ns-0.action-view.skin-vector:not(.mw-mainpage)") || !title || !article) return;
-  const originalMetrics = __WIKIPEDIA_MODERN_DEV__ ? collectContentMetrics(article) : null;
   const saved = await chrome.storage.local.get("theme");
+  const originalMetrics = __WIKIPEDIA_MODERN_DEV__ ? collectContentMetrics(article) : null;
   const root = document.documentElement;
   const originalTheme = [...root.classList].filter((name) => name.startsWith("skin-theme-clientpref-"));
   const header = createHeader(title.querySelector(".mw-page-title-main")?.textContent?.trim() || title.textContent?.trim() || "Wikipedia");

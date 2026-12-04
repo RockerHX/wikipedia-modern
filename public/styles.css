@@ -398,7 +398,7 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active .wm-brand { font-size: 0; }
   body.wm-active .wm-brand::before { margin: 0; font-size: 16px; }
   body.wm-active .wm-original-button { padding: 0 6px; font-size: 11px; }
-  body.wm-active #mw-content-text .infobox { float: none; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
+  body.wm-active #mw-content-text .infobox { float: none !important; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
 }
 @media print {
   .wm-dev-toolbar { display: none; }
