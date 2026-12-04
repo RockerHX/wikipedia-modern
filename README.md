@@ -25,6 +25,9 @@ pnpm test
 
 Load the generated `dist` directory from `chrome://extensions` with Developer mode enabled.
 
+For the on-page development controls, build with `pnpm build --mode development`. A regular
+`pnpm build` creates the user-facing extension without the development controls.
+
 Use `pnpm dev` to rebuild after source changes, then reload the extension and the Wikipedia tab.
 After manifest changes, reload the extension before refreshing the article.
 

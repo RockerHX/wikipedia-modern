@@ -82,3 +82,21 @@ test("编辑页面不应用阅读布局", async ({ page }) => {
   await expect(page.locator("body")).not.toHaveClass(/wm-active/);
   await expect(page.locator(".wm-header")).toHaveCount(0);
 });
+
+test("开发工具条往返切换时保留阅读位置", async ({ page }) => {
+  await openArticle(page);
+  const toolbar = page.locator(".wm-dev-toolbar");
+  test.skip(!(await toolbar.count()), "requires a development-mode bundle");
+  await page.evaluate(() => window.scrollTo(0, 450));
+  const initialScroll = await page.evaluate(() => window.scrollY);
+  await page.getByRole("button", { name: "查看原版" }).click();
+  await expect(page.locator(".vector-header-container")).toBeVisible();
+  await page.waitForTimeout(50);
+  expect(Math.abs(await page.evaluate(() => window.scrollY) - initialScroll)).toBeLessThanOrEqual(1);
+  await expect(page.getByRole("button", { name: "现代阅读" })).toBeEnabled();
+  await page.getByRole("button", { name: "现代阅读" }).click();
+  await expect(page.locator(".wm-header")).toBeVisible();
+  await page.waitForTimeout(50);
+  expect(Math.abs(await page.evaluate(() => window.scrollY) - initialScroll)).toBeLessThanOrEqual(1);
+  await expect(page.getByRole("button", { name: "查看原版" })).toBeEnabled();
+});

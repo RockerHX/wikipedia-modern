@@ -1,5 +1,7 @@
 type Theme = "dark" | "light";
 
+declare const __WIKIPEDIA_MODERN_DEV__: boolean;
+
 const chinese = document.documentElement.lang.startsWith("zh");
 const labels = chinese
   ? { contents: "本页目录", search: "搜索维基百科", theme: "切换明暗主题", original: "查看原版", restore: "现代阅读", article: "百科条目", top: "概览" }
@@ -89,6 +91,19 @@ const initialize = async (): Promise<void> => {
   const restoreButton = createButton(labels.restore, "wm-restore-button");
   restoreButton.hidden = true;
   header.append(themeButton, originalButton);
+  const developmentToolbar = __WIKIPEDIA_MODERN_DEV__ ? document.createElement("div") : null;
+  const developmentOriginalButton = developmentToolbar ? createButton(labels.original, "wm-dev-original") : null;
+  const developmentModernButton = developmentToolbar ? createButton(labels.restore, "wm-dev-modern") : null;
+  if (developmentToolbar && developmentOriginalButton && developmentModernButton) {
+    body.classList.add("wm-development");
+    developmentToolbar.className = "wm-dev-toolbar";
+    developmentToolbar.setAttribute("aria-label", chinese ? "开发视觉切换" : "Development view switcher");
+    const label = document.createElement("span");
+    label.className = "wm-dev-label";
+    label.textContent = chinese ? "开发模式" : "Development";
+    developmentToolbar.append(label, developmentOriginalButton, developmentModernButton);
+    developmentModernButton.disabled = true;
+  }
   const applyTheme = (theme: Theme): void => {
     root.classList.remove("skin-theme-clientpref-day", "skin-theme-clientpref-night", "skin-theme-clientpref-os");
     root.classList.add(`skin-theme-clientpref-${theme === "dark" ? "night" : "day"}`);
@@ -101,19 +116,34 @@ const initialize = async (): Promise<void> => {
     applyTheme(theme);
     void chrome.storage.local.set({ theme });
   });
-  originalButton.addEventListener("click", () => {
+  const showOriginal = (keepSwitcher: boolean): void => {
+    const scroll = { x: window.scrollX, y: window.scrollY };
     body.classList.remove("wm-active");
     root.classList.remove("skin-theme-clientpref-day", "skin-theme-clientpref-night", "skin-theme-clientpref-os");
     root.classList.add(...originalTheme);
-    restoreButton.hidden = false;
-    restoreButton.focus();
-  });
-  restoreButton.addEventListener("click", () => {
+    restoreButton.hidden = keepSwitcher;
+    if (!keepSwitcher) restoreButton.focus();
+    if (developmentOriginalButton && developmentModernButton) {
+      developmentOriginalButton.disabled = true;
+      developmentModernButton.disabled = false;
+    }
+    requestAnimationFrame(() => window.scrollTo(scroll.x, scroll.y));
+  };
+  const showModern = (): void => {
+    const scroll = { x: window.scrollX, y: window.scrollY };
     applyTheme(body.dataset.wmTheme === "light" ? "light" : "dark");
     body.classList.add("wm-active");
     restoreButton.hidden = true;
-    originalButton.focus();
-  });
+    if (developmentOriginalButton && developmentModernButton) {
+      developmentOriginalButton.disabled = false;
+      developmentModernButton.disabled = true;
+    }
+    requestAnimationFrame(() => window.scrollTo(scroll.x, scroll.y));
+  };
+  originalButton.addEventListener("click", () => showOriginal(false));
+  restoreButton.addEventListener("click", showModern);
+  developmentOriginalButton?.addEventListener("click", () => showOriginal(true));
+  developmentModernButton?.addEventListener("click", showModern);
   const links = [...sidebar.querySelectorAll<HTMLAnchorElement>(".wm-toc-link")];
   const sections = [title, ...headings];
   const observer = new IntersectionObserver(() => {
@@ -126,6 +156,7 @@ const initialize = async (): Promise<void> => {
   }, { rootMargin: "-64px 0px -70% 0px" });
   sections.forEach((heading) => observer.observe(heading));
   body.prepend(header, sidebar, restoreButton);
+  if (developmentToolbar) body.prepend(developmentToolbar);
   body.classList.add("wm-active");
 };
 

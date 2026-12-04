@@ -1,6 +1,9 @@
 import { defineConfig } from "vite";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  define: {
+    __WIKIPEDIA_MODERN_DEV__: JSON.stringify(mode === "development"),
+  },
   publicDir: "public",
   plugins: [{
     name: "watch-extension-assets",
@@ -20,4 +23,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
