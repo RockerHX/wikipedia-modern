@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "__MSG_extensionDescription__",
   "default_locale": "en",
   "permissions": ["storage"],
@@ -9,7 +9,8 @@
     {
       "matches": ["https://*.wikipedia.org/wiki/*", "https://*.wikipedia.org/zh-*/*"],
       "js": ["content.js"],
-      "css": ["styles.css"]
+      "css": ["styles.css"],
+      "run_at": "document_start"
     }
   ]
 }

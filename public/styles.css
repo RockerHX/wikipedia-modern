@@ -1,5 +1,42 @@
 .wm-header, .wm-sidebar { display: none; }
 
+html:not([data-wm-ready]),
+html.wm-pending:not([data-wm-ready]) {
+  background: #101114 !important;
+  color-scheme: dark;
+}
+html:not([data-wm-ready]) body,
+html.wm-pending:not([data-wm-ready]) body {
+  visibility: hidden !important;
+  background: #101114 !important;
+}
+html:not([data-wm-ready])::before,
+html.wm-pending:not([data-wm-ready])::before {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: block;
+  background: #101114;
+  content: "";
+}
+html:not([data-wm-ready])::after,
+html.wm-pending:not([data-wm-ready])::after {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 2147483647;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  margin: -11px 0 0 -11px;
+  border: 2px solid #303139;
+  border-top-color: #a3abff;
+  border-radius: 50%;
+  content: "";
+  animation: wm-pending-spin 0.8s linear infinite;
+}
+@keyframes wm-pending-spin { to { transform: rotate(360deg); } }
+
 .wm-dev-toolbar {
   position: fixed;
   right: 20px;

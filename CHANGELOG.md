@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0] - 2026-12-05
+
+### Fixed
+
+- Prevent the original white Wikipedia layout from flashing before the modern reading view initializes.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added

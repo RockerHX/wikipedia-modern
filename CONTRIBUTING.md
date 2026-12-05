@@ -12,7 +12,7 @@
 | `src/theme.ts` | 明暗主题、设置保存、原版/新版切换与阅读位置恢复 |
 | `src/inspector.ts` | 内容快照、可见性检查、报告与问题定位 |
 | `public/styles.css` | 配色变量、布局、组件、响应式与打印样式 |
-| `public/manifest.json` | 扩展权限、页面匹配和内容脚本声明 |
+| `public/manifest.json` | 扩展权限、页面匹配和内容脚本声明（包括首帧运行时机） |
 | `public/_locales/` | Chrome 按浏览器语言选择的扩展名称与描述 |
 | `tests/reading.spec.ts` | 浏览器行为回归与不同视口、主题的布局检查 |
 | `.github/workflows/ci.yml` | 构建、测试、ZIP 打包与标签发布 |
@@ -46,6 +46,7 @@ pnpm build
 在 `chrome://extensions` 加载 `dist`。修改源码后重新构建、重新加载扩展并刷新页面；要使用开发工具，最后一次构建应带 `--mode development`。
 
 提交扩展改动前运行上述验证命令。浏览器测试使用本地夹具并模拟 `chrome.storage`，覆盖导航、主题持久化、原版恢复、内容检查以及宽窄布局；它们不验证 Chrome 安装流程。布局改动还需查看真实页面的原版/新版截图。
+涉及首帧、加载状态或 content script 时机的改动，额外运行首帧测试，并在真实刷新页面时确认没有原始白色布局闪现。
 
 ## 提交约定
 

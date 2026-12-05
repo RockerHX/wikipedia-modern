@@ -12,18 +12,87 @@ import {
 
 declare const __WIKIPEDIA_MODERN_DEV__: boolean;
 
-const initialize = async (): Promise<void> => {
+type PageElements = {
+  body: HTMLElement;
+  title: HTMLElement;
+  article: HTMLElement;
+};
+
+const releaseFirstPaint = (): void => {
+  const root = document.documentElement;
+  root.dataset.wmReady = "true";
+  root.classList.remove("wm-pending");
+};
+
+const shouldClaimFirstPaint = (): boolean => {
+  const path = window.location.pathname;
+  return /^\/wiki\/[^/]+/.test(path) || /^\/zh-[^/]+\/[^/]+/.test(path);
+};
+
+const findPageElements = (): PageElements | null => {
   const body = document.body;
   const title = document.getElementById("firstHeading");
   const article = document.getElementById("mw-content-text");
-  // shortcut: only desktop Vector article views; add other skins after the reading layout is validated.
-  if (!body.matches(".ns-0.action-view.skin-vector:not(.mw-mainpage)") || !title || !article) return;
+  if (!body || !title || !article) return null;
+  return { body, title, article };
+};
 
+const waitForPageElements = (): Promise<PageElements | null> => {
+  const immediate = findPageElements();
+  if (immediate) return Promise.resolve(immediate);
+  if (document.readyState !== "loading") return Promise.resolve(null);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const observer = new MutationObserver(() => {
+      const elements = findPageElements();
+      if (!elements) return;
+      settled = true;
+      observer.disconnect();
+      resolve(elements);
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", () => {
+      if (settled) return;
+      settled = true;
+      observer.disconnect();
+      resolve(findPageElements());
+    }, { once: true });
+  });
+};
+
+if (shouldClaimFirstPaint()) document.documentElement.classList.add("wm-pending");
+
+const initialize = async (): Promise<void> => {
+  const elements = await waitForPageElements();
+  if (!elements) {
+    releaseFirstPaint();
+    return;
+  }
+  const { body, title, article } = elements;
+  // shortcut: only desktop Vector article views; add other skins after the reading layout is validated.
+  if (!body.matches(".ns-0.action-view.skin-vector:not(.mw-mainpage)")) {
+    releaseFirstPaint();
+    return;
+  }
+
+  const root = document.documentElement;
+  const originalMetrics = __WIKIPEDIA_MODERN_DEV__
+    ? (() => {
+      const pending = root.classList.contains("wm-pending");
+      const ready = root.dataset.wmReady;
+      root.dataset.wmReady = "true";
+      root.classList.remove("wm-pending");
+      const metrics = collectContentMetrics(article);
+      if (ready === undefined) delete root.dataset.wmReady;
+      else root.dataset.wmReady = ready;
+      if (pending) root.classList.add("wm-pending");
+      return metrics;
+    })()
+    : null;
   const saved = await chrome.storage.local.get(__WIKIPEDIA_MODERN_DEV__ ? ["theme", "developmentLocale"] : "theme");
-  const originalMetrics = __WIKIPEDIA_MODERN_DEV__ ? collectContentMetrics(article) : null;
   const preference = __WIKIPEDIA_MODERN_DEV__ ? languagePreferenceFrom(saved.developmentLocale) : "auto";
   const labels = messagesForLanguage(document.documentElement.lang, preference);
-  const root = document.documentElement;
   const originalTheme = [...root.classList].filter((name) => name.startsWith("skin-theme-clientpref-"));
   const titleText = title.querySelector(".mw-page-title-main")?.textContent?.trim() || title.textContent?.trim() || "Wikipedia";
   const themeButton = createButton("", "wm-theme-button");
@@ -68,6 +137,7 @@ const initialize = async (): Promise<void> => {
   if (development) body.prepend(development.toolbar);
   if (inspector) body.append(inspector.panel);
   body.classList.add("wm-active");
+  releaseFirstPaint();
 };
 
-void initialize();
+void initialize().catch(releaseFirstPaint);

@@ -54,3 +54,11 @@ test("构建后的扩展包含默认及中英文名称和描述", () => {
     });
   });
 });
+
+test("内容脚本在 document_start 运行并声明匹配资源", () => {
+  const manifest: { content_scripts: Array<{ run_at?: string; css: string[]; js: string[] }> } = JSON.parse(readFileSync("dist/manifest.json", "utf8"));
+  const [contentScript] = manifest.content_scripts;
+  expect(contentScript.run_at).toBe("document_start");
+  expect(contentScript.js).toContain("content.js");
+  expect(contentScript.css).toContain("styles.css");
+});
