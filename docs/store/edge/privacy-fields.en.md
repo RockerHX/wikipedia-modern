@@ -4,7 +4,7 @@ Paste the text from each section into its corresponding field. These statements 
 
 ## Single Purpose Description
 
-Provide a modern reading layout for supported Wikipedia desktop article pages, including light and dark themes, article contents navigation, and loading transitions. Wikipedia article content is not translated or sent to the developer.
+Provide a modern reading layout for supported Wikipedia desktop article pages, including light and dark themes, article contents navigation, and loading transitions. Article content is processed locally and is not sent to the developer.
 
 ## Permission justification — storage
 
@@ -22,12 +22,14 @@ All extension JavaScript and CSS are included in the uploaded package. Normal pa
 
 ## Data usage
 
-For the current production build, no user-data collection categories apply: page content is processed locally for the reading interface; no data is collected for the developer or transmitted to a developer service. The only persistent extension setting is the local theme preference. Do not describe the extension as never accessing page content: it needs the DOM to provide its disclosed functionality.
+To disclose the production build's local handling in the dashboard, select **Website content** and **User activity**. The extension reads the current article DOM (text, images, and links) to render its reading layout, and observes the visible section while the user scrolls so it can highlight that section. This processing stays on the device: article content, URLs, and interaction records are not sent to the developer or third parties, and no browsing or scroll history is stored. The only persistent setting is the light/dark theme preference in `chrome.storage.local`.
 
-Review the exact dashboard wording before selecting the data-usage certifications. The extension does not sell user data, use or transfer it for unrelated purposes, or use it to assess creditworthiness or for lending purposes. If a field asks about local access or handling as well as collection, describe the local DOM processing and storage above rather than claiming the extension does not handle any data.
+Leave personally identifiable information, health, financial/payment, authentication, personal communications, location, and web history unchecked. Select all three certification statements: the extension does not sell or transfer data to third parties; does not use or transfer it for purposes unrelated to its single purpose; and does not use it for creditworthiness or lending. These are accurate because the extension has no analytics, developer server, or third-party data transfer.
+
+If the dashboard labels these categories as “collected,” its public disclosure should be read together with the privacy policy: the extension accesses this content and activity transiently to provide the reading feature, but does not retain or transmit them. Do not claim that the extension never accesses page content.
 
 ## Privacy Policy URL
 
 https://github.com/RockerHX/wikipedia-modern/blob/main/PRIVACY.md
 
-This URL is intended for submission only after the policy has been pushed to the public repository and verified accessible without signing in. Creating the local file alone does not publish the policy.
+This URL is intended for submission only after the policy has been pushed to the public repository and verified accessible without signing in. Creating the local file alone does not publish the policy. The current local branch has not yet been pushed.
