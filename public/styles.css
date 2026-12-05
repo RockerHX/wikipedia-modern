@@ -35,6 +35,16 @@ html.wm-pending:not([data-wm-ready]) body {
   animation: wm-loading-progress 2.4s cubic-bezier(.12, .6, .25, 1) forwards;
   transition: width 150ms ease, opacity 180ms ease;
 }
+.wm-loading-progress::after {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  width: 36px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  content: "";
+  animation: wm-loading-glow 1.2s ease-in-out infinite;
+}
 .wm-loading-screen.is-ready .wm-loading-progress { width: 100%; opacity: 0; }
 .wm-loading-header {
   position: fixed;
@@ -113,6 +123,7 @@ html.wm-pending:not([data-wm-ready]) body {
 .wm-skeleton-section .is-heading { width: 24%; height: 18px; margin: 24px 0 18px; }
 .wm-skeleton-section .wm-skeleton-line:last-child { width: 70%; }
 @keyframes wm-loading-progress { from { width: 6%; } to { width: 88%; } }
+@keyframes wm-loading-glow { 50% { opacity: .3; transform: translateX(12px); } }
 @keyframes wm-skeleton-pulse { 50% { opacity: .55; } }
 @media (max-width: 1100px) {
   .wm-loading-content { padding-right: 32px; padding-left: 32px; }

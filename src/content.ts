@@ -18,10 +18,10 @@ type PageElements = {
   article: HTMLElement;
 };
 
-const shouldClaimFirstPaint = (): boolean => {
-  const path = window.location.pathname;
-  return /^\/wiki\/[^/]+/.test(path) || /^\/zh-[^/]+\/[^/]+/.test(path);
-};
+const shouldClaimFirstPaintPath = (path: string): boolean =>
+  /^\/wiki\/[^/]+/.test(path) || /^\/zh-[^/]+\/[^/]+/.test(path);
+
+const shouldClaimFirstPaint = (): boolean => shouldClaimFirstPaintPath(window.location.pathname);
 
 const createLoadingScreen = (): HTMLElement => {
   const screen = document.createElement("div");
@@ -97,6 +97,11 @@ const createLoadingScreen = (): HTMLElement => {
 };
 
 const loadingScreen = shouldClaimFirstPaint() ? createLoadingScreen() : null;
+const showNavigationLoading = (): void => {
+  if (document.querySelector(".wm-loading-screen:not(.is-ready)")) return;
+  document.documentElement.append(createLoadingScreen());
+};
+
 const releaseFirstPaint = (): void => {
   const root = document.documentElement;
   root.dataset.wmReady = "true";
@@ -141,6 +146,24 @@ if (shouldClaimFirstPaint()) {
   document.documentElement.classList.add("wm-pending");
   if (loadingScreen) document.documentElement.append(loadingScreen);
 
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>("a[href]");
+    if (!link || link.download || (link.target && link.target !== "_self")) return;
+
+    const destination = new URL(link.href, window.location.href);
+    if (destination.origin !== window.location.origin || destination.pathname === window.location.pathname) return;
+    if (!shouldClaimFirstPaintPath(destination.pathname)) return;
+
+    showNavigationLoading();
+    window.setTimeout(() => {
+      if (event.defaultPrevented) {
+        document.querySelectorAll(".wm-loading-screen:not(.is-ready)").forEach((screen) => screen.remove());
+      }
+    }, 0);
+  }, true);
+  window.addEventListener("beforeunload", showNavigationLoading);
 }
 
 const initialize = async (): Promise<void> => {

@@ -44,6 +44,42 @@ test("初始化期间遮住原始页面，准备完成后同一页面显示新�
   await expect(page.locator(".wm-breadcrumb")).toHaveCSS("animation-duration", "0.56s");
 });
 
+test("词条链接或刷新开始时提前显示进度条和骨架", async ({ page }) => {
+  const navigableFixture = fixture.replace(
+    "</div></main>",
+    '<a href="/wiki/next">Next article</a></div></main>',
+  );
+  await page.route("https://en.wikipedia.org/wiki/test", (route) => route.fulfill({ body: navigableFixture, contentType: "text/html" }));
+  await page.addInitScript(() => Object.defineProperty(window, "chrome", {
+    configurable: true,
+    value: { storage: { local: { get: async () => ({}), set: async () => {} } } },
+  }));
+  await page.goto("https://en.wikipedia.org/wiki/test");
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+  await expect(page.locator("body")).toHaveClass(/wm-active/);
+  const navigationPreview = await page.evaluate(() => {
+    const link = document.querySelector<HTMLAnchorElement>('a[href="/wiki/next"]');
+    if (!link) throw new Error("Missing article link fixture");
+    let state = { loading: false, progress: false, skeletonLines: 0 };
+    document.addEventListener("click", (event) => {
+      const screen = document.querySelector(".wm-loading-screen:not(.is-ready)");
+      const progress = screen?.querySelector(".wm-loading-progress");
+      state = {
+        loading: Boolean(screen),
+        progress: progress ? getComputedStyle(progress).display === "block" : false,
+        skeletonLines: screen?.querySelectorAll(".wm-skeleton-line").length || 0,
+      };
+      event.preventDefault();
+    }, { once: true });
+    link.click();
+    return state;
+  });
+  expect(navigationPreview).toEqual({ loading: true, progress: true, skeletonLines: 24 });
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
+  await expect(page.locator(".wm-loading-screen:not(.is-ready)")).toBeVisible();
+});
+
 test("不支持的页面不会永久停留在初始化遮罩", async ({ page }) => {
   const fixture = "<!doctype html><html lang=\"en\"><body class=\"mw-mainpage ns-0 action-view skin-vector\"><main id=\"content\"><h1 id=\"firstHeading\">Wikipedia</h1></main></body></html>";
   await page.route("https://en.wikipedia.org/**", (route) => route.fulfill({ body: fixture, contentType: "text/html" }));
