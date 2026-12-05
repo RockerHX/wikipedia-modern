@@ -102,6 +102,11 @@ const showNavigationLoading = (): void => {
   document.documentElement.append(createLoadingScreen());
 };
 
+const releaseRestoredPage = (event: PageTransitionEvent): void => {
+  if (!event.persisted) return;
+  document.querySelectorAll(".wm-loading-screen").forEach((screen) => screen.remove());
+};
+
 const releaseFirstPaint = (): void => {
   const root = document.documentElement;
   root.dataset.wmReady = "true";
@@ -164,6 +169,7 @@ if (shouldClaimFirstPaint()) {
     }, 0);
   }, true);
   window.addEventListener("beforeunload", showNavigationLoading);
+  window.addEventListener("pageshow", releaseRestoredPage);
 }
 
 const initialize = async (): Promise<void> => {
