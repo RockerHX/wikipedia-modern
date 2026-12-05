@@ -1,61 +1,9 @@
-export type Labels = {
-  chinese: boolean;
-  contents: string;
-  search: string;
-  theme: string;
-  original: string;
-  restore: string;
-  article: string;
-  top: string;
-  development: string;
-  developmentSwitcher: string;
-  inspect: string;
-  inspectorPanel: string;
-  visualInspection: string;
-  closeInspection: string;
-};
+import type { Messages } from "./i18n";
 
 export type DevelopmentControls = {
   toolbar: HTMLElement;
   originalButton: HTMLButtonElement;
   modernButton: HTMLButtonElement;
-};
-
-export const labelsForLanguage = (language: string): Labels => {
-  const chinese = language.startsWith("zh");
-  return chinese
-    ? {
-      chinese: true,
-      contents: "本页目录",
-      search: "搜索维基百科",
-      theme: "切换明暗主题",
-      original: "查看原版",
-      restore: "现代阅读",
-      article: "百科条目",
-      top: "概览",
-      development: "开发模式",
-      developmentSwitcher: "开发视觉切换",
-      inspect: "检查页面",
-      inspectorPanel: "页面内容检查",
-      visualInspection: "视觉检查",
-      closeInspection: "关闭检查面板",
-    }
-    : {
-      chinese: false,
-      contents: "On this page",
-      search: "Search Wikipedia",
-      theme: "Toggle color theme",
-      original: "Original view",
-      restore: "Modern view",
-      article: "Encyclopedia",
-      top: "Overview",
-      development: "Development",
-      developmentSwitcher: "Development view switcher",
-      inspect: "Inspect page",
-      inspectorPanel: "Page content inspection",
-      visualInspection: "Visual inspection",
-      closeInspection: "Close inspection panel",
-    };
 };
 
 export const createButton = (label: string, className: string): HTMLButtonElement => {
@@ -68,7 +16,7 @@ export const createButton = (label: string, className: string): HTMLButtonElemen
 
 export const createHeader = (
   title: string,
-  labels: Labels,
+  labels: Messages,
   themeButton: HTMLButtonElement,
   originalButton: HTMLButtonElement,
 ): HTMLElement => {
@@ -95,7 +43,7 @@ export const createHeader = (
   return header;
 };
 
-export const createContents = (headings: readonly HTMLHeadingElement[], labels: Labels): HTMLElement => {
+export const createContents = (headings: readonly HTMLHeadingElement[], labels: Messages): HTMLElement => {
   const nav = document.createElement("nav");
   nav.className = "wm-sidebar";
   nav.setAttribute("aria-label", labels.contents);
@@ -146,7 +94,7 @@ export const trackCurrentSection = (
   sections.forEach((heading) => observer.observe(heading));
 };
 
-export const createDevelopmentControls = (labels: Labels, inspectorButton: HTMLButtonElement | null): DevelopmentControls => {
+export const createDevelopmentControls = (labels: Messages, inspectorButton: HTMLButtonElement | null): DevelopmentControls => {
   const toolbar = document.createElement("div");
   toolbar.className = "wm-dev-toolbar";
   toolbar.setAttribute("aria-label", labels.developmentSwitcher);

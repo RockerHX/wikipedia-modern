@@ -1,3 +1,4 @@
+import { messagesForLanguage } from "./i18n";
 import { collectContentMetrics, createInspector } from "./inspector";
 import { connectThemeControls } from "./theme";
 import {
@@ -5,7 +6,6 @@ import {
   createContents,
   createDevelopmentControls,
   createHeader,
-  labelsForLanguage,
   trackCurrentSection,
 } from "./ui";
 
@@ -20,7 +20,7 @@ const initialize = async (): Promise<void> => {
 
   const saved = await chrome.storage.local.get("theme");
   const originalMetrics = __WIKIPEDIA_MODERN_DEV__ ? collectContentMetrics(article) : null;
-  const labels = labelsForLanguage(document.documentElement.lang);
+  const labels = messagesForLanguage(document.documentElement.lang);
   const root = document.documentElement;
   const originalTheme = [...root.classList].filter((name) => name.startsWith("skin-theme-clientpref-"));
   const titleText = title.querySelector(".mw-page-title-main")?.textContent?.trim() || title.textContent?.trim() || "Wikipedia";

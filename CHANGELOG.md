@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Complete English, Simplified Chinese, and Traditional Chinese interface translations, including development inspector warnings.
+- Localized Chrome extension names and descriptions using the browser's interface language.
+
 ## [0.1.0] - 2026-12-04
 
 ### Added

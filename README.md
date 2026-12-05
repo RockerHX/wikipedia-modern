@@ -10,6 +10,7 @@ A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
 - Article contents sidebar, active-section tracking, and Wikipedia search.
 - Restyled typography, infoboxes, tables, and collapsed navigation templates.
 - Switch back to Wikipedia's original view at any time.
+- English, Simplified Chinese, and Traditional Chinese UI that follows the article language; other languages fall back to English.
 
 ## Install
 

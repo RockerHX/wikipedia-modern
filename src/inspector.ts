@@ -1,4 +1,5 @@
-import { createButton, type Labels } from "./ui";
+import type { Messages } from "./i18n";
+import { createButton } from "./ui";
 
 type MetricCounts = {
   headings: number;
@@ -24,30 +25,17 @@ export type InspectorControls = {
 };
 
 const hiddenUi = [
-  ["原站顶部栏", ".vector-header-container"],
-  ["原站左侧菜单", ".vector-column-start"],
-  ["原站右侧栏", ".vector-column-end"],
-  ["原站页面工具", ".vector-page-toolbar"],
-  ["原站通知", ".vector-sitenotice-container, #siteNotice"],
-  ["语言选择", "#p-lang-btn"],
-  ["原站目录", "#toc"],
-  ["页面副标题", "#siteSub, #contentSub, #contentSub2"],
-  ["页面徽标", ".mw-indicators"],
-  ["标题栏工具", ".vector-page-titlebar > :not(#firstHeading)"],
+  ["header", ".vector-header-container"],
+  ["menu", ".vector-column-start"],
+  ["sidePanel", ".vector-column-end"],
+  ["pageTools", ".vector-page-toolbar"],
+  ["notices", ".vector-sitenotice-container, #siteNotice"],
+  ["language", "#p-lang-btn"],
+  ["contents", "#toc"],
+  ["subtitle", "#siteSub, #contentSub, #contentSub2"],
+  ["badges", ".mw-indicators"],
+  ["titleTools", ".vector-page-titlebar > :not(#firstHeading)"],
 ] as const;
-
-const hiddenUiTranslations: Record<string, string> = {
-  "原站顶部栏": "Original header",
-  "原站左侧菜单": "Original menu",
-  "原站右侧栏": "Original side panel",
-  "原站页面工具": "Page tools",
-  "原站通知": "Site notices",
-  "语言选择": "Language selector",
-  "原站目录": "Original contents",
-  "页面副标题": "Page subtitle",
-  "页面徽标": "Page badges",
-  "标题栏工具": "Title bar tools",
-};
 
 const metricKeys = ["headings", "paragraphs", "images", "tables", "citations", "links"] as const;
 
@@ -95,24 +83,22 @@ const createInspectorSection = (title: string, rows: readonly HTMLElement[]): HT
 export const createInspector = (
   article: HTMLElement,
   originalMetrics: ContentMetrics,
-  labels: Labels,
+  labels: Messages,
 ): InspectorControls => {
-  const metricLabels: Record<keyof MetricCounts, string> = labels.chinese
-    ? { headings: "章节标题", paragraphs: "段落", images: "图片", tables: "表格", citations: "引用", links: "链接" }
-    : { headings: "Headings", paragraphs: "Paragraphs", images: "Images", tables: "Tables", citations: "Citations", links: "Links" };
-  const button = createButton(labels.inspect, "wm-inspector-toggle");
+  const text = labels.inspector;
+  const button = createButton(text.button, "wm-inspector-toggle");
   const panel = document.createElement("aside");
   panel.className = "wm-inspector";
   panel.hidden = true;
-  panel.setAttribute("aria-label", labels.inspectorPanel);
+  panel.setAttribute("aria-label", text.panel);
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "wm-inspector");
   panel.id = "wm-inspector";
 
   const panelHeader = document.createElement("header");
   const panelTitle = document.createElement("h2");
-  panelTitle.textContent = labels.visualInspection;
-  const close = createButton(labels.closeInspection, "wm-inspector-close");
+  panelTitle.textContent = text.title;
+  const close = createButton(text.close, "wm-inspector-close");
   close.addEventListener("click", () => {
     panel.hidden = true;
     button.setAttribute("aria-expanded", "false");
@@ -125,18 +111,18 @@ export const createInspector = (
     const warnings: HTMLElement[] = [];
     const expected: HTMLElement[] = [];
     if (originalMetrics.text !== current.text) {
-      warnings.push(createInspectorRow("正文文本", "与原版不同", true));
+      warnings.push(createInspectorRow(text.articleText, text.textChanged, true));
     }
     metricKeys.forEach((key) => {
       const before = originalMetrics.counts[key];
       const after = current.counts[key];
-      if (before !== after) warnings.push(createInspectorRow(metricLabels[key], `${before} → ${after}`, true));
+      if (before !== after) warnings.push(createInspectorRow(text.metrics[key], `${before} → ${after}`, true));
     });
     originalMetrics.visibleElements.forEach((element) => {
       if (!isVisible(element)) {
         const detail = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""}${element.className && typeof element.className === "string" ? `.${element.className.trim().replace(/\s+/g, ".")}` : ""}`;
         const row = document.createElement("div");
-        const locator = createButton(`${detail}: ${element.textContent?.trim().slice(0, 72) || "无文本"}`, "wm-inspector-warning wm-inspector-locator");
+        const locator = createButton(`${detail}: ${element.textContent?.trim().slice(0, 72) || text.noText}`, "wm-inspector-warning wm-inspector-locator");
         locator.addEventListener("click", () => {
           let target: Element | null = element;
           while (target && !isVisible(target)) target = target.parentElement;
@@ -151,25 +137,25 @@ export const createInspector = (
     });
     [...article.querySelectorAll<HTMLImageElement>("img")]
       .filter((image) => image.complete && image.naturalWidth === 0)
-      .forEach((image) => warnings.push(createInspectorRow("图片", image.alt || image.currentSrc || "加载失败", true)));
+      .forEach((image) => warnings.push(createInspectorRow(text.image, image.alt || image.currentSrc || text.imageFailed, true)));
     if (current.documentWidth > current.viewportWidth && originalMetrics.documentWidth <= originalMetrics.viewportWidth) {
-      warnings.push(createInspectorRow("页面宽度", `${current.documentWidth}px > ${current.viewportWidth}px`, true));
+      warnings.push(createInspectorRow(text.pageWidth, `${current.documentWidth}px > ${current.viewportWidth}px`, true));
     }
     hiddenUi.forEach(([label, selector]) => {
       const count = [...document.querySelectorAll(selector)].filter((element) => originalMetrics.visibleUiElements.includes(element) && !isVisible(element)).length;
-      if (count) expected.push(createInspectorRow(labels.chinese ? label : hiddenUiTranslations[label], `${count}`));
+      if (count) expected.push(createInspectorRow(text.hiddenUi[label], `${count}`));
     });
 
     const summary = document.createElement("p");
     summary.className = warnings.length ? "wm-inspector-summary is-warning" : "wm-inspector-summary";
     summary.textContent = warnings.length
-      ? `${warnings.length} 项需要复核`
-      : (labels.chinese ? "正文结构检查通过" : "Article structure looks intact");
+      ? text.reviewCount(warnings.length)
+      : text.intact;
     const metrics = metricKeys.map((key) =>
-      createInspectorRow(metricLabels[key], `${originalMetrics.counts[key]} / ${current.counts[key]}`));
-    const warningSection = createInspectorSection(labels.chinese ? "需要复核" : "Review", warnings);
-    const hiddenSection = createInspectorSection(labels.chinese ? "为新版布局隐藏的原站控件" : "Original controls hidden by this layout", expected);
-    const metricsSection = createInspectorSection(labels.chinese ? "原版 / 当前" : "Original / current", metrics);
+      createInspectorRow(text.metrics[key], `${originalMetrics.counts[key]} / ${current.counts[key]}`));
+    const warningSection = createInspectorSection(text.review, warnings);
+    const hiddenSection = createInspectorSection(text.hiddenControls, expected);
+    const metricsSection = createInspectorSection(text.comparison, metrics);
     panel.replaceChildren(panelHeader, summary, ...[warningSection, hiddenSection, metricsSection].filter((node): node is HTMLElement => node !== null));
   };
 

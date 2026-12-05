@@ -146,6 +146,69 @@ test("内容检查列出新版隐藏的条目元素并支持定位", async ({ pa
   await expect(page.locator(".mw-parser-output")).toHaveClass(/wm-inspector-highlight/);
 });
 
+const localizedPages = [
+  {
+    language: "zh-CN", search: "搜索维基百科", contents: "本页目录", inspect: "检查页面", header: "原站顶部栏",
+    warnings: ["正文文本", "与原版不同", "段落", "页面宽度", "无文本", "加载失败", "需要复核", "原版 / 当前"],
+  },
+  {
+    language: "zh-Hant-HK", search: "搜尋維基百科", contents: "本頁目錄", inspect: "檢查頁面", header: "原站頂部列",
+    warnings: ["正文文字", "與原版不同", "段落", "頁面寬度", "無文字", "載入失敗", "需要複核", "原版 / 目前"],
+  },
+  {
+    language: "en-US", search: "Search Wikipedia", contents: "On this page", inspect: "Inspect page", header: "Original header",
+    warnings: ["Article text", "Different from original", "Paragraphs", "Page width", "No text", "Failed to load", "Review", "Original / current"],
+  },
+  {
+    language: "fr-FR", search: "Search Wikipedia", contents: "On this page", inspect: "Inspect page", header: "Original header",
+    warnings: ["Article text", "Different from original", "Paragraphs", "Page width", "No text", "Failed to load", "Review", "Original / current"],
+  },
+] as const;
+
+for (const locale of localizedPages) {
+  test(`${locale.language} 的插件界面与检查警告使用同一种语言`, async ({ page }) => {
+    await openArticle(page, fixture.replace("zh-CN", locale.language));
+    await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", locale.search);
+    await expect(page.locator(".wm-sidebar")).toHaveAttribute("aria-label", locale.contents);
+    await expect(page.locator("#firstHeading")).toHaveText("测试条目");
+    const inspect = page.getByRole("button", { name: locale.inspect });
+    if (!(await inspect.count())) return;
+    await inspect.click();
+    await expect(page.locator(".wm-inspector")).toContainText(locale.header);
+    await inspect.click();
+    await page.evaluate(() => {
+      const article = document.getElementById("mw-content-text");
+      if (!article) throw new Error("Missing article fixture");
+      const paragraph = document.createElement("p");
+      paragraph.textContent = "添加的正文内容不应该被翻译";
+      article.append(paragraph);
+      const image = article.querySelector("img");
+      if (!(image instanceof HTMLImageElement)) throw new Error("Missing image fixture");
+      image.hidden = true;
+      image.alt = "";
+      image.removeAttribute("src");
+    });
+    await page.addStyleTag({ content: "#mw-content-text::after { content: ''; display: block; width: 2000px; height: 1px; }" });
+    await inspect.click();
+    const panel = page.locator(".wm-inspector");
+    for (const warning of locale.warnings) await expect(panel).toContainText(warning);
+    await expect(page.locator("#mw-content-text > p").last()).toHaveText("添加的正文内容不应该被翻译");
+  });
+}
+
+test("英文检查报告使用正确的单数和复数提示", async ({ page }) => {
+  await openArticle(page, fixture.replace("zh-CN", "en"));
+  const inspect = page.getByRole("button", { name: "Inspect page" });
+  test.skip(!(await inspect.count()), "requires a development-mode bundle");
+  await page.addStyleTag({ content: ".mw-parser-output > p:first-of-type { display: none; }" });
+  await inspect.click();
+  await expect(page.locator(".wm-inspector-summary")).toHaveText("1 item to review");
+  await inspect.click();
+  await page.addStyleTag({ content: ".infobox { display: none; }" });
+  await inspect.click();
+  await expect(page.locator(".wm-inspector-summary")).toHaveText("2 items to review");
+});
+
 const articleVariants = [
   { name: "中文人物与信息框", url: "https://zh.wikipedia.org/wiki/测试条目", html: fixture, inspectLabel: "检查页面" },
   {
