@@ -42,6 +42,18 @@ test("初始化期间遮住原始页面，准备完成后同一页面显示新�
   await expect(page.locator(".wm-header")).toBeVisible();
   await expect(page.locator(".wm-loading-screen")).toHaveClass(/is-ready/);
   await expect(page.locator(".wm-breadcrumb")).toHaveCSS("animation-duration", "0.56s");
+  const headerGeometry = await page.evaluate(() => {
+    const loadingSearch = document.querySelector(".wm-loading-search")?.getBoundingClientRect();
+    const activeSearch = document.querySelector(".wm-search input")?.getBoundingClientRect();
+    const loadingTheme = document.querySelector(".wm-loading-theme")?.getBoundingClientRect();
+    const activeTheme = document.querySelector(".wm-theme-button")?.getBoundingClientRect();
+    return {
+      search: loadingSearch && activeSearch && [loadingSearch.x - activeSearch.x, loadingSearch.y - activeSearch.y, loadingSearch.width - activeSearch.width, loadingSearch.height - activeSearch.height],
+      theme: loadingTheme && activeTheme && [loadingTheme.x - activeTheme.x, loadingTheme.y - activeTheme.y, loadingTheme.width - activeTheme.width, loadingTheme.height - activeTheme.height],
+    };
+  });
+  expect(headerGeometry.search).toEqual([0, 0, 0, 0]);
+  expect(headerGeometry.theme).toEqual([0, 0, 0, 0]);
 });
 
 test("词条链接或刷新开始时提前显示进度条和骨架", async ({ page }) => {
