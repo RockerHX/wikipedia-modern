@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.1] - 2026-12-06
+
+### Added
+
+- Original two-page book icon for the extension and store listing.
+- English, Simplified Chinese, and Traditional Chinese Edge listing copy, privacy policy, and submission guidance.
+
+### Fixed
+
+- Wait for the article HTML to finish parsing before building the contents sidebar, so streamed pages include all sections.
+- Reserve the original-view control's space in the production loading header to keep search and theme controls aligned.
+
+### 中文
+
+- 新增原创双书页图标，用于扩展和商店展示。
+- 准备 Edge 商店的英文、简体中文、繁体中文介绍、隐私政策与提交指南。
+- 等待词条 HTML 解析完成后再生成目录，避免分段加载时遗漏后续章节。
+- 为正式版加载顶栏补齐原版按钮占位，避免搜索框和主题按钮在加载结束时横向跳动。
+
 ## [0.3.0] - 2026-12-06
 
 ### Fixed

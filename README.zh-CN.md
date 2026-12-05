@@ -2,9 +2,9 @@
 
 [English](README.md)
 
-一个 Chrome 扩展，为 Wikipedia 带来简洁、现代的词条阅读体验。
+一个浏览器扩展，为 Wikipedia 带来简洁、现代的词条阅读体验。
 
-[GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
+[GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [更新日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [隐私说明](PRIVACY.md) · [Edge 上架材料](docs/store/edge/README.md)
 
 ## 功能
 
@@ -17,7 +17,9 @@
 
 ## 安装
 
-下载并解压一个版本。在 Chrome 中打开 `chrome://extensions`，启用“开发者模式”，然后选择“加载已解压的扩展程序”并选中解压后的文件夹。
+下载并解压一个版本。在 Chrome 中打开 `chrome://extensions`，启用“开发者模式”，然后选择“加载已解压的扩展程序”并选中解压后的文件夹。Microsoft Edge 可在 `edge://extensions` 中按相同步骤安装。
+
+Edge 商店上架材料正在准备中，目前尚无商店安装链接。
 
 ## 开发
 

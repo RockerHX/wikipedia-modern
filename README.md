@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md)
 
-A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
+A browser extension for a clean, Linear-inspired reading experience on Wikipedia.
 
-[GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Privacy](PRIVACY.md) · [Edge submission](docs/store/edge/README.md)
 
 ## Features
 
@@ -17,7 +17,8 @@ A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
 ## Install
 
 Download and unzip a release. In Chrome, open `chrome://extensions`, enable Developer mode, and load
-the extracted folder with **Load unpacked**.
+the extracted folder with **Load unpacked**. In Microsoft Edge, use `edge://extensions` and the same steps.
+The Edge store submission is being prepared; there is no store listing link yet.
 
 ## Development
 
