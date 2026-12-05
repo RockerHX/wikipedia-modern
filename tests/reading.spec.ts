@@ -28,8 +28,14 @@ const openArticle = async (page: Page, html = fixture, url = "https://zh.wikiped
     Object.defineProperty(window, "chrome", {
       configurable: true,
       value: { storage: { local: {
-        get: async () => ({ theme: localStorage.getItem("test-theme") }),
-        set: async ({ theme }: { theme: string }) => localStorage.setItem("test-theme", theme),
+        get: async () => ({
+          theme: localStorage.getItem("test-theme"),
+          developmentLocale: localStorage.getItem("test-development-locale"),
+        }),
+        set: async ({ theme, developmentLocale }: { theme?: string; developmentLocale?: string }) => {
+          if (theme) localStorage.setItem("test-theme", theme);
+          if (developmentLocale) localStorage.setItem("test-development-locale", developmentLocale);
+        },
       } } },
     });
   });
@@ -207,6 +213,66 @@ test("英文检查报告使用正确的单数和复数提示", async ({ page }) 
   await page.addStyleTag({ content: ".infobox { display: none; }" });
   await inspect.click();
   await expect(page.locator(".wm-inspector-summary")).toHaveText("2 items to review");
+});
+
+test("开发语言预览即时更新界面和打开的报告，保持文章和阅读状态", async ({ page }) => {
+  await openArticle(page);
+  const select = page.locator(".wm-language-select");
+  test.skip(!(await select.count()), "requires a development-mode bundle");
+  const originalArticle = await page.locator("#mw-content-text").innerHTML();
+  await page.getByRole("button", { name: "检查页面" }).click();
+  await select.selectOption("en");
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "Search Wikipedia");
+  await expect(page.locator(".wm-sidebar")).toHaveAttribute("aria-label", "On this page");
+  await expect(page.locator(".wm-inspector-summary")).toHaveText("Article structure looks intact");
+  await expect(page.locator(".wm-inspector")).toContainText("Original header");
+  await expect(select).toHaveAttribute("aria-label", "Preview language");
+  await select.selectOption("zh-TW");
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "搜尋維基百科");
+  await expect(page.locator(".wm-sidebar h2")).toHaveText("本頁目錄");
+  await expect(page.locator(".wm-inspector-summary")).toHaveText("正文結構檢查通過");
+  await expect(page.locator(".wm-inspector")).toContainText("原站頂部列");
+  await page.getByRole("button", { name: "檢視原版" }).click();
+  await select.selectOption("en");
+  await expect(page.locator("body")).not.toHaveClass(/wm-active/);
+  await page.getByRole("button", { name: "Modern view" }).click();
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+  await page.evaluate(() => window.scrollTo(0, 450));
+  await select.selectOption("auto");
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "搜索维基百科");
+  await expect(select).toHaveValue("auto");
+  await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "dark");
+  expect(await page.evaluate(() => window.scrollY)).toBe(450);
+  expect(await page.locator("#mw-content-text").innerHTML()).toBe(originalArticle);
+});
+
+test("开发语言选择在刷新后保留，自动模式重新跟随页面", async ({ page }) => {
+  await openArticle(page);
+  const select = page.locator(".wm-language-select");
+  test.skip(!(await select.count()), "requires a development-mode bundle");
+  await select.selectOption("en");
+  await page.getByRole("button", { name: "Toggle color theme" }).click();
+  await page.reload();
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+  await expect(select).toHaveValue("en");
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "Search Wikipedia");
+  await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
+  await page.evaluate(() => document.documentElement.lang = "zh-Hant");
+  await select.selectOption("auto");
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "搜尋維基百科");
+});
+
+test("无效预览设置回退自动模式，正式版忽略开发语言设置", async ({ page }) => {
+  await openArticle(page);
+  const development = await page.locator(".wm-dev-toolbar").count() > 0;
+  await page.evaluate((value) => localStorage.setItem("test-development-locale", value), development ? "invalid" : "en");
+  await page.reload();
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+  await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "搜索维基百科");
+  if (development) await expect(page.locator(".wm-language-select")).toHaveValue("auto");
+  else await expect(page.locator(".wm-language-select")).toHaveCount(0);
 });
 
 const articleVariants = [

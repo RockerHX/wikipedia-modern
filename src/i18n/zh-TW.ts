@@ -10,6 +10,13 @@ export const zhTW: Messages = {
   top: "概覽",
   development: "開發模式",
   developmentSwitcher: "開發視覺切換",
+  language: {
+    label: "預覽語言",
+    automatic: "自動（跟隨頁面）",
+    simplified: "简体中文",
+    traditional: "繁體中文",
+    english: "English",
+  },
   inspector: {
     button: "檢查頁面",
     panel: "頁面內容檢查",

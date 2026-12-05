@@ -22,6 +22,7 @@ export type ContentMetrics = {
 export type InspectorControls = {
   button: HTMLButtonElement;
   panel: HTMLElement;
+  updateLanguage: (labels: Messages) => void;
 };
 
 const hiddenUi = [
@@ -85,7 +86,7 @@ export const createInspector = (
   originalMetrics: ContentMetrics,
   labels: Messages,
 ): InspectorControls => {
-  const text = labels.inspector;
+  let text = labels.inspector;
   const button = createButton(text.button, "wm-inspector-toggle");
   const panel = document.createElement("aside");
   panel.className = "wm-inspector";
@@ -165,5 +166,13 @@ export const createInspector = (
     if (!panel.hidden) renderReport();
   });
   panel.append(panelHeader);
-  return { button, panel };
+  const updateLanguage = (messages: Messages): void => {
+    text = messages.inspector;
+    button.textContent = text.button;
+    panel.setAttribute("aria-label", text.panel);
+    panelTitle.textContent = text.title;
+    close.textContent = text.close;
+    if (!panel.hidden) renderReport();
+  };
+  return { button, panel, updateLanguage };
 };

@@ -27,6 +27,8 @@ Vite 最终把这些模块合成一个 `dist/content.js`，同时复制 `public/
 
 页面内界面根据 `document.documentElement.lang` 选择文案：`zh-Hans` 用简体，`zh-Hant` 用繁体；没有脚本标记时，台湾、香港、澳门变体用繁体，其余中文用简体。其他语言和空值回退英文，原始文章内容不翻译。
 
+开发版右下角工具条提供“自动（跟随页面）／简体中文／繁體中文／English”预览选择。选择后即时更新顶栏、目录与检查报告，并单独存入 `chrome.storage.local.developmentLocale`，刷新后保留。选“自动”恢复跟随当前页面语言；正式版忽略此设置，Chrome 中的扩展名称和描述也不受预览影响。
+
 文案以 `src/i18n/en.ts` 的类型为准，每种语言必须完整实现字典，带数量的提示使用字典中的格式化函数。新增语言时同时补充语言解析、字典和测试。Chrome 元信息在 `public/_locales/` 中单独维护，`default_locale` 为 `en`。
 
 ## 开发与验证

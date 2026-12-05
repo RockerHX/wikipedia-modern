@@ -1,9 +1,10 @@
-import type { Messages } from "./i18n";
+import type { LanguagePreference, Messages } from "./i18n";
 
 export type DevelopmentControls = {
   toolbar: HTMLElement;
   originalButton: HTMLButtonElement;
   modernButton: HTMLButtonElement;
+  languageSelect: HTMLSelectElement;
 };
 
 export const createButton = (label: string, className: string): HTMLButtonElement => {
@@ -94,7 +95,11 @@ export const trackCurrentSection = (
   sections.forEach((heading) => observer.observe(heading));
 };
 
-export const createDevelopmentControls = (labels: Messages, inspectorButton: HTMLButtonElement | null): DevelopmentControls => {
+export const createDevelopmentControls = (
+  labels: Messages,
+  inspectorButton: HTMLButtonElement | null,
+  preference: LanguagePreference,
+): DevelopmentControls => {
   const toolbar = document.createElement("div");
   toolbar.className = "wm-dev-toolbar";
   toolbar.setAttribute("aria-label", labels.developmentSwitcher);
@@ -106,5 +111,62 @@ export const createDevelopmentControls = (labels: Messages, inspectorButton: HTM
   modernButton.disabled = true;
   toolbar.append(label, originalButton, modernButton);
   if (inspectorButton) toolbar.append(inspectorButton);
-  return { toolbar, originalButton, modernButton };
+  const languageSelect = document.createElement("select");
+  languageSelect.className = "wm-language-select";
+  languageSelect.setAttribute("aria-label", labels.language.label);
+  languageSelect.title = labels.language.label;
+  const choices = [
+    ["auto", labels.language.automatic],
+    ["zh-CN", labels.language.simplified],
+    ["zh-TW", labels.language.traditional],
+    ["en", labels.language.english],
+  ] as const;
+  languageSelect.append(...choices.map(([value, text]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    return option;
+  }));
+  languageSelect.value = preference;
+  toolbar.append(languageSelect);
+  return { toolbar, originalButton, modernButton, languageSelect };
+};
+
+type ReadingLanguageTargets = {
+  title: string;
+  header: HTMLElement;
+  sidebar: HTMLElement;
+  themeButton: HTMLButtonElement;
+  originalButton: HTMLButtonElement;
+  restoreButton: HTMLButtonElement;
+  development: DevelopmentControls;
+};
+
+export const updateReadingLanguage = (targets: ReadingLanguageTargets, labels: Messages): void => {
+  const breadcrumb = targets.header.querySelector(".wm-breadcrumb");
+  if (breadcrumb) breadcrumb.textContent = `${labels.article} / ${targets.title}`;
+  const search = targets.header.querySelector("input");
+  if (search) {
+    search.placeholder = labels.search;
+    search.setAttribute("aria-label", labels.search);
+  }
+  targets.sidebar.setAttribute("aria-label", labels.contents);
+  const heading = targets.sidebar.querySelector("h2");
+  if (heading) heading.textContent = labels.contents;
+  const overview = targets.sidebar.querySelector(".wm-toc-link");
+  if (overview) overview.textContent = labels.top;
+  targets.themeButton.setAttribute("aria-label", labels.theme);
+  targets.themeButton.title = labels.theme;
+  targets.originalButton.textContent = labels.original;
+  targets.restoreButton.textContent = labels.restore;
+
+  const { toolbar, originalButton, modernButton, languageSelect } = targets.development;
+  toolbar.setAttribute("aria-label", labels.developmentSwitcher);
+  const developmentLabel = toolbar.querySelector(".wm-dev-label");
+  if (developmentLabel) developmentLabel.textContent = labels.development;
+  originalButton.textContent = labels.original;
+  modernButton.textContent = labels.restore;
+  languageSelect.setAttribute("aria-label", labels.language.label);
+  languageSelect.title = labels.language.label;
+  languageSelect.options[0].textContent = labels.language.automatic;
 };

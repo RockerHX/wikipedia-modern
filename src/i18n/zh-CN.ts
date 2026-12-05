@@ -10,6 +10,13 @@ export const zhCN: Messages = {
   top: "概览",
   development: "开发模式",
   developmentSwitcher: "开发视觉切换",
+  language: {
+    label: "预览语言",
+    automatic: "自动（跟随页面）",
+    simplified: "简体中文",
+    traditional: "繁體中文",
+    english: "English",
+  },
   inspector: {
     button: "检查页面",
     panel: "页面内容检查",

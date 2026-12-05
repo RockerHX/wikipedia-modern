@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { resolveLocale } from "../src/i18n";
+import { languagePreferenceFrom, messagesForLanguage, resolveLocale } from "../src/i18n";
 
 test("页面语言区分简繁体，脚本标记优先，其他语言回退英文", () => {
   const cases = [
@@ -24,6 +24,16 @@ test("页面语言区分简繁体，脚本标记优先，其他语言回退英�
     ["", "en"],
   ] as const;
   cases.forEach(([language, expected]) => expect(resolveLocale(language), language).toBe(expected));
+});
+
+test("有效手动选择覆盖页面语言，无效存储值回退自动", () => {
+  expect(messagesForLanguage("zh-CN", languagePreferenceFrom("en")).search).toBe("Search Wikipedia");
+  expect(messagesForLanguage("en", languagePreferenceFrom("zh-TW")).search).toBe("搜尋維基百科");
+  expect(messagesForLanguage("zh-Hant", languagePreferenceFrom("zh-CN")).search).toBe("搜索维基百科");
+  [undefined, null, "", "fr", 1, {}, "auto"].forEach((value) => {
+    expect(languagePreferenceFrom(value)).toBe("auto");
+    expect(messagesForLanguage("zh-Hant", languagePreferenceFrom(value)).search).toBe("搜尋維基百科");
+  });
 });
 
 test("构建后的扩展包含默认及中英文名称和描述", () => {

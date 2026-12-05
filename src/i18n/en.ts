@@ -8,6 +8,13 @@ export const en = {
   top: "Overview",
   development: "Development",
   developmentSwitcher: "Development view switcher",
+  language: {
+    label: "Preview language",
+    automatic: "Auto (page language)",
+    simplified: "简体中文",
+    traditional: "繁體中文",
+    english: "English",
+  },
   inspector: {
     button: "Inspect page",
     panel: "Page content inspection",

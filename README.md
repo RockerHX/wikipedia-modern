@@ -30,6 +30,8 @@ pnpm exec playwright test
 
 Load `dist` as an unpacked extension. Development builds include the page switcher and visual inspector;
 `pnpm build` creates a production build without them.
+Use the development toolbar's language selector to preview English or either Chinese variant on the same article.
+The selection persists across reloads; choose Auto to follow the page again.
 
 The extension currently supports Vector article pages. Wikipedia's main page, editing pages, and other skins
 keep their original layout.

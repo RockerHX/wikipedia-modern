@@ -4,6 +4,7 @@ import { zhTW } from "./zh-TW";
 
 export type { Messages } from "./en";
 export type Locale = "en" | "zh-CN" | "zh-TW";
+export type LanguagePreference = "auto" | Locale;
 
 const dictionaries: Record<Locale, Messages> = { en, "zh-CN": zhCN, "zh-TW": zhTW };
 
@@ -15,4 +16,8 @@ export const resolveLocale = (language: string): Locale => {
   return subtags.some((tag) => ["tw", "hk", "mo"].includes(tag)) ? "zh-TW" : "zh-CN";
 };
 
-export const messagesForLanguage = (language: string): Messages => dictionaries[resolveLocale(language)];
+export const languagePreferenceFrom = (value: unknown): LanguagePreference =>
+  value === "en" || value === "zh-CN" || value === "zh-TW" ? value : "auto";
+
+export const messagesForLanguage = (language: string, preference: LanguagePreference = "auto"): Messages =>
+  dictionaries[preference === "auto" ? resolveLocale(language) : preference];

@@ -6,6 +6,7 @@
 
 - Complete English, Simplified Chinese, and Traditional Chinese interface translations, including development inspector warnings.
 - Localized Chrome extension names and descriptions using the browser's interface language.
+- Development-only language preview selector with saved preferences and instant switching on the same article.
 
 ## [0.1.0] - 2026-12-04
 
