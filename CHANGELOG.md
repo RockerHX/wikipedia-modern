@@ -1,10 +1,12 @@
 # Changelog
 
-## [0.3.0] - 2026-12-05
+## [0.3.0] - 2026-12-06
 
 ### Fixed
 
-- Prevent the original white Wikipedia layout from flashing before the modern reading view initializes.
+- Replace the abrupt loading spinner with a skeleton page, progress indicator, and staged transition into the reading view.
+- Show loading feedback immediately when opening another article, and clear stale overlays when returning through browser history.
+- Align the loading header with the reading header to prevent controls from jumping during the transition.
 
 ## [0.2.0] - 2026-12-05
 
