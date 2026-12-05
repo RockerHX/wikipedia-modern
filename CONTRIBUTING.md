@@ -1,0 +1,74 @@
+# 开发与贡献
+
+这是一个使用 TypeScript、Vite 和原生 CSS 的 Manifest V3 扩展。以现有功能划分模块，不需要 React、后端或依赖注入框架。
+
+## 目录与职责
+
+| 文件 | 职责 |
+| --- | --- |
+| `src/content.ts` | 判断支持的页面，读取设置，装配功能并挂载界面 |
+| `src/ui.ts` | 顶栏、搜索框、目录、章节高亮、按钮和界面文案 |
+| `src/theme.ts` | 明暗主题、设置保存、原版/新版切换与阅读位置恢复 |
+| `src/inspector.ts` | 内容快照、可见性检查、报告与问题定位 |
+| `public/styles.css` | 配色变量、布局、组件、响应式与打印样式 |
+| `public/manifest.json` | 扩展权限、页面匹配和内容脚本声明 |
+| `tests/reading.spec.ts` | 浏览器行为回归与不同视口、主题的布局检查 |
+| `.github/workflows/ci.yml` | 构建、测试、ZIP 打包与标签发布 |
+
+`content.ts` 是装配入口：UI 模块创建元素，主题模块绑定切换，检查器在开发构建中创建。主题模块对 UI 与检查器只有类型依赖；UI 与检查器共同使用按钮创建函数。模块不反向依赖入口。
+
+Vite 最终把这些模块合成一个 `dist/content.js`，同时复制 `public/` 文件。生产版与开发版使用同一个 Manifest；开发版通过编译常量开启检查工具，生产版移除相关分支。
+
+优先扩展现有职责明确的模块。只有独立行为或实际复用需求出现时再拆文件；不为单一函数创建通用层，也不按文件行数机械拆分。
+
+## 开发与验证
+
+使用 Node.js 22、pnpm 12.23.0，浏览器测试需要安装 Google Chrome。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build --mode development
+pnpm typecheck
+pnpm exec playwright test
+pnpm build
+```
+
+在 `chrome://extensions` 加载 `dist`。修改源码后重新构建、重新加载扩展并刷新页面；要使用开发工具，最后一次构建应带 `--mode development`。
+
+提交扩展改动前运行上述验证命令。浏览器测试使用本地夹具并模拟 `chrome.storage`，覆盖导航、主题持久化、原版恢复、内容检查以及宽窄布局；它们不验证 Chrome 安装流程。布局改动还需查看真实页面的原版/新版截图。
+
+## 提交约定
+
+使用 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)，本项目要求标题包含 scope：
+
+```text
+<type>(<scope>): <summary>
+
+为什么修改，以及主要改动。已有代码重构应说明行为是否变化。
+
+Tests: 实际执行的验证命令或结果
+```
+
+常用类型：`feat` 新增功能、`fix` 修复、`refactor` 重构、`test` 测试、`docs` 文档、`ci` 工作流、`build` 构建、`chore` 维护。scope 写实际受影响的模块，如 `content`、`theme`、`inspector`、`styles` 或 `ci`。标题简短、具体；正文可以用中文。
+
+例如：
+
+```text
+fix(theme): restore the original Wikipedia color scheme
+
+切回原版时恢复页面初始化时的主题，避免扩展深色样式残留。
+
+Tests: pnpm typecheck; pnpm exec playwright test
+```
+
+可选用 Git 原生模板帮助填写标题、说明和验证记录：
+
+```sh
+git config --local commit.template .gitmessage
+```
+
+模板会在不带 `-m` 的 `git commit` 中打开，属于填写提示，不会校验或拦截提交。使用 `git commit -m` 或自动化提交时也必须遵守相同格式。历史提交和已发布标签保持不变。
+
+## 发布
+
+同步 `package.json` 与 `public/manifest.json` 版本，更新 `CHANGELOG.md`，验证后再创建与版本一致的 `v*` 标签。推送标签会触发 CI 并上传生产 ZIP 到 GitHub Release。模块重构本身无需立即发布新版本。

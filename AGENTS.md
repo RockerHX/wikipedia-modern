@@ -1,43 +1,31 @@
-# Project Guide
+# 项目协作规则
 
-## Architecture
+架构、命令和提交示例见 [CONTRIBUTING.md](CONTRIBUTING.md)。修改前先查看 Git 状态；用户已有的改动不覆盖、不顺带提交。
 
-- This is a Manifest V3 Chrome extension. `public/manifest.json` and `public/styles.css` are copied into `dist`; Vite bundles `src/content.ts` into the content script.
-- Keep `src/content.ts` as the small entry point that validates the page and composes features.
-- Put extension-owned header, contents navigation, buttons, and localization in `src/ui.ts`.
-- Put theme persistence and original/modern view transitions in `src/theme.ts`.
-- Keep page metrics, warnings, and the development-only inspector in `src/inspector.ts`.
-- Dependency direction is entry point -> feature modules. Feature modules may share UI primitives, but must not import the entry point.
-- Preserve Wikipedia's article DOM and behavior. Apply presentation changes through extension-owned CSS; do not replace article content.
-- Development controls are gated by `__WIKIPEDIA_MODERN_DEV__` and must not appear in production builds.
+## 模块边界
 
-## Validation
+- `src/content.ts` 只负责页面适用性判断、异步初始化和模块装配。
+- `src/ui.ts` 负责扩展创建的 DOM、文案、目录生成和当前章节高亮。
+- `src/theme.ts` 负责主题持久化、原版/新版切换及阅读位置恢复。
+- `src/inspector.ts` 负责开发环境下的内容快照、检查报告及问题定位。
+- `public/styles.css` 负责主题变量、阅读布局和组件样式；`public/manifest.json` 负责权限与匹配范围。
+- 功能模块不得反向导入入口，不引入循环运行时依赖。仅被一个模块使用的类型和辅助函数留在本模块；有实际复用时再提取。
+- 保留 Wikipedia 正文 DOM、链接、引用、公式、表格和折叠交互。原版切换必须可恢复原站界面。
+- 开发工具创建和快照采集必须受 `__WIKIPEDIA_MODERN_DEV__` 控制；生产构建不得注入开发工具。
+- TypeScript 使用精确类型与函数组合；不通过 `any`、宽泛断言或共享可变状态绕过类型问题。
 
-Run these before committing changes that affect the extension:
+## 验证与交付
 
-```sh
-pnpm build --mode development
-pnpm typecheck
-pnpm exec playwright test
-pnpm build
-```
+- 扩展代码变更提交前运行开发构建、类型检查、浏览器测试和生产构建，命令见贡献指南。
+- 不修改测试来掩盖行为回归。新增行为或修复缺陷时补针对性的测试，不为简单文件移动编写重复测试。
+- 布局或样式变更额外检查真实条目，说明检查的语言、视口和主题；本地夹具测试不等同于真实扩展安装测试。
+- 纯文档变更检查链接、示例命令和 `git diff --check` 即可。
+- 不提交 `dist/`、`node_modules/`、测试输出和本地 `.codegraph/` 索引。
 
-Browser tests use local Wikipedia-shaped fixtures. Use a real Wikipedia page for additional visual checks when changing layout or styles.
+## Git 提交
 
-## Commits
-
-- Use Conventional Commit headers: `<type>(<scope>): <imperative summary>`.
-- Common types: `feat`, `fix`, `refactor`, `test`, `docs`, `ci`, and `chore`.
-- Keep the summary specific. Add a short body explaining the reason and behavior, followed by a `Tests:` line for relevant checks.
-- Do not rewrite commits already pushed to GitHub.
-
-Example:
-
-```text
-refactor(content): split page features into focused modules
-
-Keep the content script as the composition root.
-Move layout, theme transitions, and visual inspection into focused modules.
-
-Tests: pnpm exec playwright test
-```
+- 使用 Conventional Commits：`<type>(<scope>): <summary>`，破坏性变更用 `!` 并解释影响。
+- 一个提交只表达一项完整改动；不要混合无关清理与功能修改。
+- 代码提交正文解释改动原因与主要内容，并附 `Tests:` 验证记录。未运行的检查必须说明。
+- 不改写已推送的提交，不移动已发布版本标签。后续修正用新提交。
+- 提交和推送不等同于发布；除非用户要求，不创建发布标签或 Release。

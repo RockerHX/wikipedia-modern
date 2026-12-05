@@ -1,0 +1,7 @@
+# 标题格式：<type>(<scope>): <summary>
+# 例如：fix(theme): restore the original Wikipedia color scheme
+# 常用类型：feat fix refactor test docs ci build chore
+
+# 正文：说明修改原因与主要内容，一个提交只包含一项完整改动。
+
+# Tests: 填写实际运行的检查；未运行时注明原因。
