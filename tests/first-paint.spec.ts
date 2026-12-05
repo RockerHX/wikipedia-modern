@@ -17,10 +17,31 @@ test("初始化期间遮住原始页面，准备完成后同一页面显示新�
   await page.evaluate(() => document.documentElement.classList.add("wm-pending"));
   await expect(page.locator("body")).toHaveCSS("visibility", "hidden");
   await page.addScriptTag({ path: "dist/content.js" });
+  await expect(page.locator(".wm-loading-screen")).toBeVisible();
+  await expect(page.locator(".wm-loading-brand")).toContainText("Wikipedia");
+  await expect(page.locator(".wm-loading-search")).toHaveText("Search Wikipedia");
+  await expect(page.locator(".wm-loading-theme")).toHaveText("☀");
+  await expect(page.locator(".wm-loading-progress")).toBeVisible();
+  await expect(page.locator(".wm-loading-screen .wm-skeleton-line")).toHaveCount(24);
+  await expect(page.locator(".wm-loading-header .wm-skeleton-line")).toHaveCount(0);
+  const skeletonLayout = await page.evaluate(() => {
+    const infobox = document.querySelector(".wm-skeleton-infobox")?.getBoundingClientRect();
+    const section = document.querySelector(".wm-skeleton-section")?.getBoundingClientRect();
+    const introLines = [...document.querySelectorAll(".wm-skeleton-introduction .wm-skeleton-line")]
+      .map((line) => line.getBoundingClientRect());
+    return {
+      introClearsInfobox: Boolean(infobox && introLines.every((line) => line.right <= infobox.left + 1)),
+      sectionClearsInfobox: Boolean(infobox && section && section.top >= infobox.bottom),
+    };
+  });
+  expect(skeletonLayout).toEqual({ introClearsInfobox: true, sectionClearsInfobox: true });
   await expect(page.locator("body")).toHaveClass(/wm-active/);
+  await expect(page.locator("body")).toHaveClass(/wm-entering/);
   await expect(page.locator("html")).not.toHaveClass(/wm-pending/);
   await expect(page.locator("body")).toHaveCSS("visibility", "visible");
   await expect(page.locator(".wm-header")).toBeVisible();
+  await expect(page.locator(".wm-loading-screen")).toHaveClass(/is-ready/);
+  await expect(page.locator(".wm-breadcrumb")).toHaveCSS("animation-duration", "0.56s");
 });
 
 test("不支持的页面不会永久停留在初始化遮罩", async ({ page }) => {
@@ -37,6 +58,7 @@ test("不支持的页面不会永久停留在初始化遮罩", async ({ page }) 
   await expect(page.locator("html")).not.toHaveClass(/wm-pending/);
   await expect(page.locator("body")).toHaveCSS("visibility", "visible");
   await expect(page.locator(".wm-header")).toHaveCount(0);
+  await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
 });
 
 test("初始化异常时会解除首帧遮罩", async ({ page }) => {
@@ -55,4 +77,5 @@ test("初始化异常时会解除首帧遮罩", async ({ page }) => {
   await expect(page.locator("html")).not.toHaveClass(/wm-pending/);
   await expect(page.locator("body")).toHaveCSS("visibility", "visible");
   await expect(page.locator(".wm-header")).toHaveCount(0);
+  await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
 });

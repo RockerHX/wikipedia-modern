@@ -40,7 +40,12 @@ const hiddenUi = [
 
 const metricKeys = ["headings", "paragraphs", "images", "tables", "citations", "links"] as const;
 
-const isVisible = (element: Element): boolean => element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+const isVisible = (element: Element): boolean => {
+  if (element.closest("body.wm-entering") && element.closest("#mw-content-text")) {
+    return element.checkVisibility({ checkVisibilityCSS: true });
+  }
+  return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+};
 
 export const collectContentMetrics = (article: HTMLElement): ContentMetrics => {
   const targets = [...article.querySelectorAll("h2, h3, h4, p, li, img, table, figure, pre, blockquote, .mwe-math-element, .reference, .infobox, .ambox, .thumb")];
