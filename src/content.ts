@@ -6,6 +6,7 @@ import {
   createDevelopmentControls,
   createHeader,
   labelsForLanguage,
+  trackCurrentSection,
 } from "./ui";
 
 declare const __WIKIPEDIA_MODERN_DEV__: boolean;
@@ -50,18 +51,7 @@ const initialize = async (): Promise<void> => {
     savedTheme: saved.theme,
   });
 
-  const links = [...sidebar.querySelectorAll<HTMLAnchorElement>(".wm-toc-link")];
-  const sections = [title, ...headings];
-  const observer = new IntersectionObserver(() => {
-    const current = sections.filter((heading) => heading.getBoundingClientRect().top <= 150).at(-1) || title;
-    const id = current.id || current.querySelector("[id]")?.id;
-    links.forEach((link) => {
-      if (decodeURIComponent(link.hash.slice(1)) === id) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  }, { rootMargin: "-64px 0px -70% 0px" });
-  sections.forEach((heading) => observer.observe(heading));
-
+  trackCurrentSection(sidebar, title, headings);
   body.prepend(header, sidebar, restoreButton);
   if (development) body.prepend(development.toolbar);
   if (inspector) body.append(inspector.panel);

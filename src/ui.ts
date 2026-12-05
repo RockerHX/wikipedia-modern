@@ -128,6 +128,24 @@ export const createContents = (headings: readonly HTMLHeadingElement[], labels: 
   return nav;
 };
 
+export const trackCurrentSection = (
+  sidebar: HTMLElement,
+  title: HTMLElement,
+  headings: readonly HTMLHeadingElement[],
+): void => {
+  const links = [...sidebar.querySelectorAll<HTMLAnchorElement>(".wm-toc-link")];
+  const sections = [title, ...headings];
+  const observer = new IntersectionObserver(() => {
+    const current = sections.filter((heading) => heading.getBoundingClientRect().top <= 150).at(-1) || title;
+    const id = current.id || current.querySelector("[id]")?.id;
+    links.forEach((link) => {
+      if (decodeURIComponent(link.hash.slice(1)) === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }, { rootMargin: "-64px 0px -70% 0px" });
+  sections.forEach((heading) => observer.observe(heading));
+};
+
 export const createDevelopmentControls = (labels: Labels, inspectorButton: HTMLButtonElement | null): DevelopmentControls => {
   const toolbar = document.createElement("div");
   toolbar.className = "wm-dev-toolbar";
