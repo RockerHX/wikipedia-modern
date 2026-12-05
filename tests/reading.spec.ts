@@ -190,6 +190,7 @@ for (const variant of articleVariants) {
         await inspectorButton.click();
         await expect(page.locator(".wm-inspector-summary")).toContainText(/正文结构检查通过|Article structure looks intact/);
         await expect(page.locator(".wm-inspector-summary")).not.toHaveClass(/is-warning/);
+        await expect(page.locator(".wm-inspector-row").filter({ hasText: variant.inspectLabel === "检查页面" ? "章节标题" : "Headings" })).toHaveCount(1);
         await inspectorButton.click();
       }
     }

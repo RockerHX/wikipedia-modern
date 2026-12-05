@@ -49,14 +49,7 @@ const hiddenUiTranslations: Record<string, string> = {
   "标题栏工具": "Title bar tools",
 };
 
-const metricLabels: Record<keyof MetricCounts, string> = {
-  headings: "章节标题",
-  paragraphs: "段落",
-  images: "图片",
-  tables: "表格",
-  citations: "引用",
-  links: "链接",
-};
+const metricKeys = ["headings", "paragraphs", "images", "tables", "citations", "links"] as const;
 
 const isVisible = (element: Element): boolean => element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
 
@@ -104,6 +97,9 @@ export const createInspector = (
   originalMetrics: ContentMetrics,
   labels: Labels,
 ): InspectorControls => {
+  const metricLabels: Record<keyof MetricCounts, string> = labels.chinese
+    ? { headings: "章节标题", paragraphs: "段落", images: "图片", tables: "表格", citations: "引用", links: "链接" }
+    : { headings: "Headings", paragraphs: "Paragraphs", images: "Images", tables: "Tables", citations: "Citations", links: "Links" };
   const button = createButton(labels.inspect, "wm-inspector-toggle");
   const panel = document.createElement("aside");
   panel.className = "wm-inspector";
@@ -131,7 +127,7 @@ export const createInspector = (
     if (originalMetrics.text !== current.text) {
       warnings.push(createInspectorRow("正文文本", "与原版不同", true));
     }
-    (Object.keys(originalMetrics.counts) as (keyof MetricCounts)[]).forEach((key) => {
+    metricKeys.forEach((key) => {
       const before = originalMetrics.counts[key];
       const after = current.counts[key];
       if (before !== after) warnings.push(createInspectorRow(metricLabels[key], `${before} → ${after}`, true));
@@ -169,7 +165,7 @@ export const createInspector = (
     summary.textContent = warnings.length
       ? `${warnings.length} 项需要复核`
       : (labels.chinese ? "正文结构检查通过" : "Article structure looks intact");
-    const metrics = (Object.keys(originalMetrics.counts) as (keyof MetricCounts)[]).map((key) =>
+    const metrics = metricKeys.map((key) =>
       createInspectorRow(metricLabels[key], `${originalMetrics.counts[key]} / ${current.counts[key]}`));
     const warningSection = createInspectorSection(labels.chinese ? "需要复核" : "Review", warnings);
     const hiddenSection = createInspectorSection(labels.chinese ? "为新版布局隐藏的原站控件" : "Original controls hidden by this layout", expected);
