@@ -8,6 +8,12 @@
 - Show loading feedback immediately when opening another article, and clear stale overlays when returning through browser history.
 - Align the loading header with the reading header to prevent controls from jumping during the transition.
 
+### 中文
+
+- 将突兀的加载转圈改为骨架屏、进度条和分区渐进显示。
+- 打开其他词条时立即显示加载反馈，并在浏览器后退恢复页面时清除残留遮罩。
+- 对齐加载顶栏与阅读顶栏，避免切换时控件跳动。
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
@@ -15,6 +21,12 @@
 - Complete English, Simplified Chinese, and Traditional Chinese interface translations, including development inspector warnings.
 - Localized Chrome extension names and descriptions using the browser's interface language.
 - Development-only language preview selector with saved preferences and instant switching on the same article.
+
+### 中文
+
+- 插件界面支持英文、简体中文和繁体中文，包含开发检查器提示。
+- 扩展名称和描述根据浏览器界面语言本地化。
+- 开发版新增语言预览选择器，保存选择并在当前词条即时切换。
 
 ## [0.1.0] - 2026-12-04
 
@@ -26,3 +38,12 @@
 - Restyled article typography, infoboxes, tables, and collapsed navigation templates.
 - Original-view switch for returning to Wikipedia's interface and tools.
 - Development-only view switcher and visual content inspector.
+
+### 中文
+
+- 为 Wikipedia Vector 词条页提供简洁的现代阅读布局。
+- 支持深色和浅色主题，并在本地保存主题选择。
+- 提供词条目录、当前章节高亮和 Wikipedia 搜索。
+- 调整正文排版、信息框、表格和折叠导航模板的样式。
+- 可随时切回 Wikipedia 原版界面。
+- 开发版提供原版/新版切换工具和页面内容检查器。

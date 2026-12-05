@@ -1,5 +1,7 @@
 # Wikipedia Modern
 
+[简体中文](README.zh-CN.md)
+
 A Chrome extension for a clean, Linear-inspired reading experience on Wikipedia.
 
 [GitHub Releases](https://github.com/RockerHX/wikipedia-modern/releases) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
