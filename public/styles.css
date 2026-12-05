@@ -104,6 +104,18 @@ html.wm-pending:not([data-wm-ready]) body {
   color: #c5c6ce;
   font-size: 18px;
 }
+.wm-loading-original {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #2b2c33;
+  border-radius: 6px;
+  color: #c5c6ce;
+  font: inherit;
+}
 .wm-loading-sidebar {
   position: fixed;
   inset: 64px auto 0 0;
@@ -163,6 +175,7 @@ html.wm-pending:not([data-wm-ready]) body {
   .wm-loading-brand { flex-basis: auto; font-size: 0; }
   .wm-loading-brand span { font-size: 22px; }
   .wm-loading-search { width: min(180px, 50vw); }
+  .wm-loading-original { padding: 0 6px; font-size: 11px; }
   .wm-skeleton-infobox { float: none; width: 100%; height: 96px; margin: 0 0 20px; }
   .wm-skeleton-infobox-image { height: 100%; }
 }

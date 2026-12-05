@@ -46,6 +46,12 @@ const createLoadingScreen = (): HTMLElement => {
   theme.className = "wm-loading-theme";
   theme.textContent = "☀";
   header.append(brand, search, theme);
+  if (!__WIKIPEDIA_MODERN_DEV__) {
+    const original = document.createElement("span");
+    original.className = "wm-loading-original";
+    original.textContent = messagesForLanguage(document.documentElement.lang, "auto").original;
+    header.append(original);
+  }
 
   const sidebar = document.createElement("div");
   sidebar.className = "wm-loading-sidebar";
@@ -124,24 +130,11 @@ const findPageElements = (): PageElements | null => {
 };
 
 const waitForPageElements = (): Promise<PageElements | null> => {
-  const immediate = findPageElements();
-  if (immediate) return Promise.resolve(immediate);
-  if (document.readyState !== "loading") return Promise.resolve(null);
+  if (document.readyState !== "loading") return Promise.resolve(findPageElements());
 
+  // The article container can arrive before its headings in a streamed HTML response.
   return new Promise((resolve) => {
-    let settled = false;
-    const observer = new MutationObserver(() => {
-      const elements = findPageElements();
-      if (!elements) return;
-      settled = true;
-      observer.disconnect();
-      resolve(elements);
-    });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
     document.addEventListener("DOMContentLoaded", () => {
-      if (settled) return;
-      settled = true;
-      observer.disconnect();
       resolve(findPageElements());
     }, { once: true });
   });

@@ -4,6 +4,40 @@ import { chromium, expect, test } from "@playwright/test";
 
 const fixture = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body class="ns-0 action-view skin-vector skin-vector-2022"><main id="content"><h1 id="firstHeading">Test article</h1><div id="mw-content-text"><p>Article content</p></div></main></body></html>`;
 
+test("正文分段解析时保留加载层，目录包含后续章节", async ({ page }) => {
+  const content = readFileSync("dist/content.js", "utf8");
+  const styles = readFileSync("dist/styles.css", "utf8");
+  let resumeParser: () => void = () => {};
+  const parserPaused = new Promise<void>((resolve) => { resumeParser = resolve; });
+  await page.route("https://en.wikipedia.org/parser-pause.js", async (route) => {
+    await parserPaused;
+    await route.fulfill({ body: "", contentType: "text/javascript" });
+  });
+  await page.route("https://en.wikipedia.org/wiki/streamed", (route) => route.fulfill({
+    contentType: "text/html",
+    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${styles}</style></head>
+      <body class="ns-0 action-view skin-vector"><main><h1 id="firstHeading">Streamed article</h1>
+      <div id="mw-content-text"><p>First chunk</p>
+      <script>Object.defineProperty(window, "chrome", { value: { storage: { local: { get: async () => ({}), set: async () => {} } } } });</script>
+      <script>${content}</script><script src="/parser-pause.js"></script>
+      <h2 id="later">Later section</h2><p>Second chunk</p></div></main></body></html>`,
+  }));
+
+  try {
+    await page.goto("https://en.wikipedia.org/wiki/streamed", { waitUntil: "commit" });
+    await expect(page.locator(".wm-loading-screen:not(.is-ready)")).toHaveCount(1);
+    await expect(page.locator("body")).not.toHaveClass(/wm-active/);
+    resumeParser();
+    await expect(page.locator("body")).toHaveClass(/wm-active/);
+    await expect(page.locator(".wm-toc-link")).toHaveCount(2);
+    await page.locator('.wm-toc-link[href="#later"]').click();
+    await expect(page).toHaveURL(/#later$/);
+    await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
+  } finally {
+    resumeParser();
+  }
+});
+
 test("初始化期间遮住原始页面，准备完成后同一页面显示新版", async ({ page }) => {
   await page.route("https://en.wikipedia.org/**", (route) => route.fulfill({ body: fixture, contentType: "text/html" }));
   await page.addInitScript(() => {
