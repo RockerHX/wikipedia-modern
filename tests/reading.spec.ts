@@ -75,6 +75,17 @@ test("主题设置在刷新后保留", async ({ page }) => {
   await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
 });
 
+test("顶栏英文与中文标题使用相同行高", async ({ page }) => {
+  await openArticle(page, fixture);
+  const breadcrumb = page.locator(".wm-breadcrumb");
+  await breadcrumb.evaluate(element => { element.textContent = "Encyclopedia / Warren Buffett"; });
+  const english = await breadcrumb.evaluate(element => ({ lineHeight: getComputedStyle(element).lineHeight, height: element.getBoundingClientRect().height }));
+  await breadcrumb.evaluate(element => { element.textContent = "百科条目 / 沃伦·巴菲特"; });
+  const chinese = await breadcrumb.evaluate(element => ({ lineHeight: getComputedStyle(element).lineHeight, height: element.getBoundingClientRect().height }));
+  expect(english).toEqual({ lineHeight: "19.5px", height: 19.5 });
+  expect(chinese).toEqual(english);
+});
+
 test("不同 Wikipedia 页脚样式不会改变新版的版权和隐私链接字号", async ({ page }) => {
   await openArticle(page, fixture.replace("zh-CN", "gpe"));
   await page.evaluate(() => {

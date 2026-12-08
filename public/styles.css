@@ -57,6 +57,7 @@ html.wm-pending:not([data-wm-ready]) body {
   border-bottom: 1px solid #2b2c33;
   background: #101114;
   font-size: 13px;
+  line-height: 1.5;
 }
 .wm-loading-brand {
   display: flex;
@@ -279,6 +280,7 @@ body.wm-development .wm-restore-button { display: none !important; }
   background: #18191e;
   color: #ededf0;
   font: 13px system-ui, sans-serif;
+  line-height: 1.5;
   cursor: pointer;
 }
 
@@ -518,6 +520,7 @@ body.wm-active .wm-header {
   border-bottom: 1px solid var(--wm-border);
   background: var(--wm-bg);
   font-size: 13px;
+  line-height: 1.5;
 }
 body.wm-active .wm-brand {
   box-sizing: border-box;
