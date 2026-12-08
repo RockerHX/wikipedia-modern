@@ -75,6 +75,21 @@ test("主题设置在刷新后保留", async ({ page }) => {
   await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
 });
 
+test("不同 Wikipedia 页脚样式不会改变新版的版权和隐私链接字号", async ({ page }) => {
+  await openArticle(page, fixture.replace("zh-CN", "gpe"));
+  await page.evaluate(() => {
+    const footer = document.createElement("footer");
+    footer.id = "footer";
+    footer.innerHTML = '<ul id="footer-info"><li id="footer-info-copyright">Copyright information</li></ul><ul id="footer-places"><li id="footer-places-privacy">Privacy policy</li></ul>';
+    document.body.append(footer);
+  });
+  await page.addStyleTag({ content: "#footer ul li { font-size: 9px; } #footer-places li { font-size: 13px; line-height: 2; }" });
+
+  await expect(page.locator("#footer-info-copyright")).toHaveCSS("font-size", "12px");
+  await expect(page.locator("#footer-places-privacy")).toHaveCSS("font-size", "12px");
+  await expect(page.locator("#footer-places-privacy")).toHaveCSS("line-height", "20.4px");
+});
+
 test("窄窗口可操作且正文不会超出视口", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openArticle(page);

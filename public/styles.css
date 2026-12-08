@@ -501,6 +501,10 @@ body.wm-active #footer {
   padding: 24px 0 0;
   border-top: 1px solid var(--wm-border);
 }
+body.wm-active #footer ul li {
+  font-size: 12px;
+  line-height: 1.7;
+}
 
 body.wm-active .wm-header {
   position: fixed;
