@@ -463,9 +463,15 @@ body.wm-active #mw-content-text .wikitable.succession-box {
   margin: 0.5em auto;
   overflow: visible;
 }
-body.wm-active[data-wm-theme="dark"] #mw-content-text .wikitable.succession-box th[style*="#FFFF00" i] {
-  background-color: #40391f !important;
-  color: #f0df9f;
+body.wm-active #mw-content-text .wikitable.succession-box th[style*="#FFFF00" i] {
+  background-color: var(--wm-hover) !important;
+  color: var(--wm-heading);
+}
+body.wm-active #mw-content-text .wikitable.succession-box tr:first-child > th:first-child {
+  border-top-left-radius: 7px;
+}
+body.wm-active #mw-content-text .wikitable.succession-box tr:first-child > th:last-child {
+  border-top-right-radius: 7px;
 }
 body.wm-active #mw-content-text .wikitable th {
   background: var(--wm-hover);
@@ -474,10 +480,10 @@ body.wm-active #mw-content-text .wikitable th {
 body.wm-active #mw-content-text .mw-parser-output .navbox {
   margin: 10px 0;
   padding: 0 !important;
-  border: 0;
-  border-block: 1px solid var(--wm-border);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--wm-surface);
 }
 body.wm-active #mw-content-text .navbox .navbox-inner {
   border: 0;
@@ -486,8 +492,9 @@ body.wm-active #mw-content-text .navbox .navbox-inner {
   color: var(--wm-text);
 }
 body.wm-active #mw-content-text .navbox .navbox-title {
-  background: transparent;
+  background: var(--wm-hover) !important;
   color: var(--wm-heading);
+  border-radius: 7px 7px 0 0;
 }
 body.wm-active :is(.thumbcaption, figcaption, .reflist, .catlinks, #footer) {
   color: var(--wm-muted);

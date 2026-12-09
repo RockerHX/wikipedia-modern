@@ -118,11 +118,20 @@ test("记录表与折叠导航适配 Linear 风格", async ({ page }) => {
   const navbox = page.locator(".navbox");
   await expect(record).toHaveCSS("display", "table");
   expect((await record.boundingBox())?.width).toBeLessThan((await page.locator("#mw-content-text").boundingBox())!.width);
-  await expect(header).toHaveCSS("background-color", "rgb(64, 57, 31)");
-  await expect(navbox).toHaveCSS("border-radius", "0px");
-  await expect(navbox).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(record).toHaveCSS("border-radius", "8px");
+  await expect(header).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(header).toHaveCSS("border-top-left-radius", "7px");
+  await expect(header).toHaveCSS("border-top-right-radius", "7px");
+  await expect(navbox).toHaveCSS("border-radius", "8px");
+  await expect(navbox).toHaveCSS("overflow", "hidden");
+  await expect(navbox).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(navbox.locator(".navbox-title")).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(navbox.locator(".navbox-title")).toHaveCSS("border-top-left-radius", "7px");
   await page.getByRole("button", { name: "切换明暗主题" }).click();
-  await expect(header).toHaveCSS("background-color", "rgb(255, 255, 0)");
+  await expect(header).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(record).toHaveCSS("border-radius", "8px");
+  await expect(navbox).toHaveCSS("background-color", "rgb(245, 245, 247)");
+  await expect(navbox.locator(".navbox-title")).toHaveCSS("background-color", "rgb(236, 236, 241)");
 });
 
 test("相邻维护提示之间保留清晰间距", async ({ page }) => {
