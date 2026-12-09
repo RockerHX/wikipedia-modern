@@ -2,15 +2,25 @@
 
 ## [1.0.0] - 2026-12-09
 
-### Improved
+### First stable release
 
+Wikipedia Modern brings a focused, modern reading layout to supported Wikipedia Vector articles.
+
+- Read with a responsive article outline that tracks the current section, plus Wikipedia search and a one-click return to the original view.
+- Choose dark or light mode; the preference is saved locally. The extension interface follows English, Simplified Chinese, or Traditional Chinese page language.
+- Keep Wikipedia article content and interactions, including links, citations, infoboxes, tables, formulas, and collapsible navigation.
 - Refine article notice spacing and normalize header and footer typography across languages.
-- Unify succession tables and collapsed or expanded navigation boxes with the reading theme in dark and light modes, including rounded borders and consistent separators.
+- Match succession tables and collapsed or expanded navigation boxes to both reading themes, with consistent colors, borders, and rounded corners.
 
 ### 中文
 
+Wikipedia Modern 正式版为受支持的 Wikipedia Vector 词条提供简洁现代的阅读界面。
+
+- 提供响应式目录和当前章节高亮、维基百科搜索，以及一键切回原版界面。
+- 支持深色与浅色主题并在本地保存选择；扩展界面跟随英文、简体中文或繁体中文页面语言。
+- 保留维基百科原有正文与交互，包括链接、引用、信息框、表格、公式和折叠导航。
 - 调整条目提示框间距，并统一不同语言下的顶栏行高和页脚字号。
-- 统一深浅主题下的记录表与折叠/展开导航框样式，完善圆角边框、分隔线与配色。
+- 统一深浅主题下的记录表和折叠/展开导航框配色、边框与圆角。
 
 ## [0.3.1] - 2026-12-09
 
