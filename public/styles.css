@@ -491,9 +491,20 @@ body.wm-active #mw-content-text .navbox .navbox-inner {
   background: transparent;
   color: var(--wm-text);
 }
-body.wm-active #mw-content-text .navbox .navbox-title {
-  background: var(--wm-hover) !important;
+body.wm-active #mw-content-text .navbox .navbox-inner :is(td, th) {
+  border-color: var(--wm-border) !important;
+  padding: 4px 12px !important;
+  background-color: transparent !important;
+  color: var(--wm-text);
+}
+body.wm-active #mw-content-text .navbox .navbox-inner :is(.navbox-title, .navbox-group, .navbox-abovebelow) {
+  background-color: var(--wm-hover) !important;
   color: var(--wm-heading);
+}
+body.wm-active #mw-content-text .navbox .navbox-inner .navbox-subgroup {
+  background: transparent !important;
+}
+body.wm-active #mw-content-text .navbox .navbox-title {
   border-radius: 7px 7px 0 0;
 }
 body.wm-active :is(.thumbcaption, figcaption, .reflist, .catlinks, #footer) {

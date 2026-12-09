@@ -111,11 +111,31 @@ test("窄窗口可操作且正文不会超出视口", async ({ page }) => {
   expect(bounds?.x).toBeGreaterThanOrEqual(20);
 });
 
-test("记录表与折叠导航适配 Linear 风格", async ({ page }) => {
+test("记录表与展开导航适配阅读主题", async ({ page }) => {
   await openArticle(page);
   const record = page.locator(".succession-box");
   const header = record.locator("th");
   const navbox = page.locator(".navbox");
+  await navbox.locator(".navbox-inner").evaluate((table) => {
+    const row = document.createElement("tr");
+    const group = document.createElement("th");
+    group.className = "navbox-group";
+    group.textContent = "Category";
+    group.style.cssText = "border: 2px solid rgb(84, 89, 93); background-color: rgb(221, 221, 255);";
+    const list = document.createElement("td");
+    list.className = "navbox-list navbox-odd";
+    list.textContent = "Related article";
+    list.style.cssText = "border: 2px solid rgb(253, 253, 253); padding: 0";
+    row.append(group, list);
+    table.querySelector("tbody")?.append(row);
+    const aboveBelow = document.createElement("td");
+    aboveBelow.className = "navbox-abovebelow";
+    aboveBelow.style.backgroundColor = "rgb(221, 221, 255)";
+    aboveBelow.textContent = "Related categories";
+    const finalRow = document.createElement("tr");
+    finalRow.append(aboveBelow);
+    table.querySelector("tbody")?.append(finalRow);
+  });
   await expect(record).toHaveCSS("display", "table");
   expect((await record.boundingBox())?.width).toBeLessThan((await page.locator("#mw-content-text").boundingBox())!.width);
   await expect(record).toHaveCSS("border-radius", "8px");
@@ -127,11 +147,21 @@ test("记录表与折叠导航适配 Linear 风格", async ({ page }) => {
   await expect(navbox).toHaveCSS("background-color", "rgb(22, 23, 27)");
   await expect(navbox.locator(".navbox-title")).toHaveCSS("background-color", "rgb(32, 33, 39)");
   await expect(navbox.locator(".navbox-title")).toHaveCSS("border-top-left-radius", "7px");
+  await expect(page.locator(".navbox-group").last()).toHaveCSS("border-top-color", "rgb(43, 44, 51)");
+  await expect(page.locator(".navbox-group").last()).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(page.locator(".navbox-group").last()).toHaveCSS("padding", "4px 12px");
+  await expect(page.locator(".navbox-list").last()).toHaveCSS("border-left-color", "rgb(43, 44, 51)");
+  await expect(page.locator(".navbox-list").last()).toHaveCSS("padding", "4px 12px");
+  await expect(page.locator(".navbox-abovebelow").last()).toHaveCSS("background-color", "rgb(32, 33, 39)");
   await page.getByRole("button", { name: "切换明暗主题" }).click();
   await expect(header).toHaveCSS("background-color", "rgb(236, 236, 241)");
   await expect(record).toHaveCSS("border-radius", "8px");
   await expect(navbox).toHaveCSS("background-color", "rgb(245, 245, 247)");
   await expect(navbox.locator(".navbox-title")).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(page.locator(".navbox-group").last()).toHaveCSS("border-top-color", "rgb(227, 227, 233)");
+  await expect(page.locator(".navbox-group").last()).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(page.locator(".navbox-list").last()).toHaveCSS("border-left-color", "rgb(227, 227, 233)");
+  await expect(page.locator(".navbox-abovebelow").last()).toHaveCSS("background-color", "rgb(236, 236, 241)");
 });
 
 test("相邻维护提示之间保留清晰间距", async ({ page }) => {
