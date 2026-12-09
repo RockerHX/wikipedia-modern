@@ -365,12 +365,12 @@ body.wm-active :is(.vector-header-container, .vector-column-start, .vector-colum
 }
 body.wm-active .vector-page-titlebar {
   display: block;
-  margin: 0 0 28px;
+  margin: 0 0 16px;
   padding: 0;
   border: 0;
 }
 body.wm-active #firstHeading {
-  margin: 0 0 28px;
+  margin: 0 0 16px;
   padding: 0;
   border: 0;
   color: var(--wm-heading);
@@ -423,6 +423,9 @@ body.wm-active #mw-content-text :is(.infobox, .wikitable, .navbox, .vertical-nav
   background: var(--wm-surface);
   color: var(--wm-text);
   box-shadow: none;
+}
+body.wm-active #mw-content-text :is(.ambox, .tmbox) {
+  margin: 0 auto 12px;
 }
 body.wm-active #mw-content-text .infobox {
   width: 280px;

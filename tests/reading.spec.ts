@@ -125,6 +125,25 @@ test("记录表与折叠导航适配 Linear 风格", async ({ page }) => {
   await expect(header).toHaveCSS("background-color", "rgb(255, 255, 0)");
 });
 
+test("相邻维护提示之间保留清晰间距", async ({ page }) => {
+  await openArticle(page);
+  const notices = await page.locator(".mw-parser-output").evaluate((article) => {
+    const createNotice = (text: string): HTMLTableElement => {
+      const notice = document.createElement("table");
+      notice.className = "ambox";
+      notice.innerHTML = `<tbody><tr><td>${text}</td></tr></tbody>`;
+      return notice;
+    };
+    const first = createNotice("Sources needed");
+    const second = createNotice("Recent event");
+    article.prepend(first, second);
+    const firstBounds = first.getBoundingClientRect();
+    const secondBounds = second.getBoundingClientRect();
+    return { gap: secondBounds.top - firstBounds.bottom };
+  });
+  expect(notices.gap).toBe(12);
+});
+
 test("编辑页面不应用阅读布局", async ({ page }) => {
   await openArticle(page, fixture.replace("action-view", "action-edit"));
   await expect(page.locator("body")).not.toHaveClass(/wm-active/);
