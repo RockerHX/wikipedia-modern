@@ -50,6 +50,28 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare release notes from changelog
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
+          changelog = Path("CHANGELOG.md").read_text()
+          match = re.search(
+              rf"(?ms)^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+              changelog,
+          )
+          if not match:
+              raise SystemExit(f"No changelog section found for {version}")
+          Path("release-notes.md").write_text(match.group(1).strip() + "\n")
+          PY
+
       - uses: actions/download-artifact@v8
         with:
           name: wikipedia-modern-${{ github.run_number }}
@@ -58,4 +80,4 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           files: wikipedia-modern.zip
-          generate_release_notes: true
+          body_path: release-notes.md
