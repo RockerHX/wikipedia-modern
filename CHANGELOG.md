@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0] - 2026-12-09
+
+### Improved
+
+- Refine article notice spacing and normalize header and footer typography across languages.
+- Unify succession tables and collapsed or expanded navigation boxes with the reading theme in dark and light modes, including rounded borders and consistent separators.
+
+### 中文
+
+- 调整条目提示框间距，并统一不同语言下的顶栏行高和页脚字号。
+- 统一深浅主题下的记录表与折叠/展开导航框样式，完善圆角边框、分隔线与配色。
+
 ## [0.3.1] - 2026-12-09
 
 ### Added
