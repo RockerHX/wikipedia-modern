@@ -269,9 +269,14 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
     await expect(page.locator("#style-notice")).toHaveCSS("border-left-color", "rgb(255, 204, 51)");
     await expect(page.getByRole("img", { name: "需要来源" })).toBeVisible();
     for (const selector of ["#maintenance", "#warning", ".catlinks"]) await expect(page.locator(selector)).toHaveCSS("background-color", background);
-    await expect(page.locator(".hatnote")).toHaveCSS("background-color", background);
-    await expect(page.locator(".hatnote")).toHaveCSS("padding", "12px 16px");
-    await expect(page.locator(".hatnote")).toHaveCSS("border-radius", "8px");
+    for (const selector of [".hatnote", ".dablink"]) {
+      await expect(page.locator(selector)).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(page.locator(selector)).toHaveCSS("padding", "0px");
+      await expect(page.locator(selector)).toHaveCSS("border-width", "0px");
+      await expect(page.locator(selector)).toHaveCSS("border-radius", "0px");
+      await expect(page.locator(selector)).toHaveCSS("font-size", "13px");
+      await expect(page.locator(selector)).toHaveCSS("line-height", "22.1px");
+    }
     await page.locator(".reference a").click();
     await expect(page).toHaveURL(/#cite_note-test$/);
     await page.locator(".mw-cite-backlink a").click();
@@ -291,4 +296,95 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
   await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "10px");
   await expect(page.locator(".hatnote")).toHaveCSS("background-color", "rgb(238, 238, 238)");
   await expect(page.locator(".catlinks")).toHaveCSS("background-color", "rgb(248, 249, 250)");
+});
+
+test("真实章节标题只显示一条分隔线，主条目在深浅主题下无底色和边框", async ({ page }) => {
+  const section = `<style>
+    .mw-heading2 { display: flow-root; padding: 0.5em 0 0.17em; border-bottom: 1px solid #a2a9b1; }
+    .mw-heading2 h2 { display: inline; }
+    .mw-parser-output .hatnote { padding-left: 2em; margin: 0.8em 0; }
+    html.skin-theme-clientpref-night .mw-parser-output .hatnote { background: #202127 !important; }
+  </style>
+  <div class="mw-heading mw-heading2"><h2 id="history">历史</h2><span class="mw-editsection">[编辑]</span></div>
+  <link rel="mw-deduplicated-inline-style" href="mw-data:TemplateStyles:test">
+  <div role="note" class="hatnote navigation-not-searchable" id="main-article">主条目：<a href="#source">成都历史</a></div>`;
+  const html = fixture.replace('<h2 id="history">历史</h2>', section).replace(
+    '<table class="infobox ib-settlement">', '<table hidden class="infobox ib-settlement">',
+  );
+  await openComponents(page, html);
+  const article = page.locator(".mw-parser-output");
+  const original = await article.innerHTML();
+  const heading = page.locator(".mw-heading2");
+  const note = page.locator("#main-article");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const theme of ["dark", "light"] as const) {
+      if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+      await expect(heading).toHaveCSS("border-bottom-width", "1px");
+      await expect(page.locator("#history")).toHaveCSS("border-bottom-width", "0px");
+      await expect(note).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(note).toHaveCSS("border-width", "0px");
+      await expect(note).toHaveCSS("padding", "0px");
+      const geometry = await note.evaluate(element => {
+        const heading = document.querySelector(".mw-heading2")!.getBoundingClientRect();
+        const note = element.getBoundingClientRect();
+        return { gap: note.top - heading.bottom, offset: note.left - heading.left, height: note.height };
+      });
+      expect(geometry.gap).toBeCloseTo(16, 0);
+      expect(geometry.offset).toBe(0);
+      expect(geometry.height).toBeLessThan(26);
+      await note.locator("a").click();
+      await expect(page).toHaveURL(/#source$/);
+    }
+  }
+  await expect(article).toHaveJSProperty("innerHTML", original);
+  await showOriginal(page);
+  await expect(page.locator("#history")).toHaveCSS("display", "inline");
+  await expect(heading).toHaveCSS("padding", "8px 0px 2.72px");
+});
+
+test("消歧义提示条图标垂直居中，主标题与正文保留原有层级", async ({ page }) => {
+  const titleAndNote = `<style>
+    html.skin-theme-clientpref-night .hatnote { background: #202127 !important; }
+  </style>
+  <header class="vector-page-titlebar"><h1 id="firstHeading">成都市</h1></header>`;
+  const note = `<div role="note" class="hatnote"><span class="hatnote-notice-img"><img alt="" width="25" height="19" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='19'%3E%3Crect width='25' height='19' fill='%23515bc4'/%3E%3C/svg%3E"></span>“蓉”重定向至此。关于一种植物，请见<a href="#source">芙蓉</a>。补充文字用于检查窄屏下提示内容的自然换行。</div>`;
+  const html = fixture
+    .replace('<h1 id="firstHeading">成都市</h1>', titleAndNote)
+    .replace('<div class="mw-parser-output">', `<div class="mw-parser-output">${note}`);
+  await openComponents(page, html);
+  const titlebar = page.locator(".vector-page-titlebar");
+  const title = page.locator("#firstHeading");
+  const noteElement = page.locator(".hatnote");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const theme of ["dark", "light"] as const) {
+      if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+      await expect(title).toHaveCSS("font-size", width < 800 ? "29px" : "40px");
+      await expect(titlebar).toHaveCSS("border-bottom-width", "1px");
+      await expect(titlebar).toHaveCSS("padding-bottom", "10px");
+      await expect(noteElement).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(noteElement).toHaveCSS("padding", "9px 14px 9px 54px");
+      await expect(noteElement).toHaveCSS("border-left-width", "4px");
+      await expect(noteElement).toHaveCSS("border-radius", "0px");
+      await expect(noteElement.locator("img")).toBeVisible();
+      const geometry = await noteElement.evaluate(element => {
+        const titlebar = document.querySelector(".vector-page-titlebar")!.getBoundingClientRect();
+        const note = element.getBoundingClientRect();
+        const icon = element.querySelector(".hatnote-notice-img")!.getBoundingClientRect();
+        return {
+          titleGap: note.top - titlebar.bottom,
+          noteHeight: note.height,
+          iconCenterOffset: Math.abs((icon.top + icon.height / 2) - (note.top + note.height / 2)),
+          right: note.right,
+          viewportWidth: window.innerWidth,
+        };
+      });
+      expect(geometry.titleGap).toBeGreaterThanOrEqual(26);
+      expect(geometry.titleGap).toBeLessThanOrEqual(34);
+      expect(geometry.noteHeight).toBeGreaterThan(42);
+      expect(geometry.iconCenterOffset).toBeLessThanOrEqual(1);
+      expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+    }
+  }
 });
