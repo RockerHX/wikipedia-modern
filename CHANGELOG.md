@@ -5,16 +5,16 @@
 ### Fixed
 
 - Theme article infobox titles and sections, and remove repeated floating, borders and padding from nested infoboxes and pronunciation tables.
-- Theme legacy data tables identified by their border attribute, header cells and absence of classes. Wide tables and their side-by-side containers scroll locally while layout tables and inline status colors remain intact.
-- Contain modern and legacy thumbnail widths in narrow windows, align image margins with their placement, and refine multiple-image row spacing and packed gallery captions and borders without rebuilding the original content.
-- Preserve the original status stripe and icons on maintenance notices while matching their remaining borders to the reading theme.
+- Theme legacy data tables identified by their border attribute, header cells and absence of classes, keep links readable in dark mode, and align headers with their columns. Wide tables and their side-by-side containers scroll locally while layout tables and inline status colors remain intact.
+- Contain modern and legacy thumbnail widths in narrow windows, align image margins with their placement, and theme multiple-image cards, image corners, row spacing and packed gallery captions and borders without rebuilding the original content.
+- Theme disambiguation and main-article notices as cards, and unify maintenance notice spacing and icons with a narrower status stripe that retains content and style warning colors in dark mode.
 
 ### 中文
 
 - 信息框标题和分组栏跟随深浅主题，嵌套信息框与标音子表不再重复继承浮动、边框和留白。
-- 适配无 class、带边框属性和表头的传统数据表；宽表与并排容器在自身区域滚动，保留布局表及内联状态色。
-- 新旧图片容器适配窄窗口，按图片位置调整留白，完善组合图行间距和 packed 图片集的图注与边框，保留原始内容结构及链接。
-- 维护提示的普通边框跟随主题，同时保留 Wikipedia 原有的状态色条与图标。
+- 适配无 class、带边框属性和表头的传统数据表，修复夜间链接可读性及表头列对齐；宽表与并排容器在自身区域滚动，保留布局表及内联状态色。
+- 新旧图片容器适配窄窗口，按图片位置调整留白，统一组合图卡片、图片圆角与行间距，完善 packed 图片集的图注与边框，保留原始内容结构及链接。
+- 消歧义与主条目提示使用主题卡片；统一维护提示留白与图标，收窄状态色条，并保留夜间内容和格式提示的状态色。
 
 ## [1.1.0] - 2026-12-15
 
