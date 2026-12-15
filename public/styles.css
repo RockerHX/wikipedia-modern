@@ -367,6 +367,7 @@ body.wm-active.wm-mainpage #mw-content-text {
   line-height: 1.7;
 }
 body.wm-active.wm-mainpage #mw-content-text p { margin: 0 0 12px; }
+body.wm-active.wm-mainpage #mw-content-text :where(a, a:visited) { color: var(--wm-link); }
 body.wm-active.wm-mainpage #mw-content-text :is(h2, h3) {
   margin: 0 0 14px;
   padding: 0 0 10px;
@@ -386,15 +387,24 @@ body.wm-active.wm-mainpage #mw-content-text #mp-topbanner {
   padding: 20px 24px !important;
 }
 body.wm-active.wm-mainpage #mw-content-text #mp-2012-banner {
-  margin-bottom: 16px;
+  margin: 0 0 16px !important;
   padding: 20px 24px;
   border: 1px solid var(--wm-border);
   border-radius: 12px;
   background: var(--wm-surface);
   color: var(--wm-text);
 }
-body.wm-active.wm-mainpage #mw-content-text #mp-upper { gap: 16px; }
-body.wm-active.wm-mainpage #mw-content-text :is(#mp-left, #mp-right) { box-sizing: border-box; padding: 16px !important; }
+body.wm-active.wm-mainpage #mw-content-text #mp-upper {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: 16px;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-left, #mp-right) {
+  box-sizing: border-box;
+  width: auto;
+  margin: 0;
+  padding: 16px !important;
+}
 body.wm-active.wm-mainpage #mw-content-text .mp-h2 {
   margin: 0 0 14px !important;
   padding: 11px 13px !important;
@@ -414,7 +424,10 @@ body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left, #mp-2012-c
   width: auto !important;
   margin: 0 !important;
 }
-body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left > div, #mp-2012-column-right > div) { padding: 18px; }
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left > div, #mp-2012-column-right > div) {
+  margin: 0 !important;
+  padding: 18px;
+}
 body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters) {
   grid-column: 1 / -1;
   padding: 18px;
@@ -721,9 +734,7 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active #firstHeading { font-size: 29px; }
 }
 @media (max-width: 900px) {
-  body.wm-active.wm-mainpage #mw-content-text #mp-upper { display: flex; flex-direction: column; }
-  body.wm-active.wm-mainpage #mw-content-text :is(#mp-left, #mp-right) { width: 100%; }
-  body.wm-active.wm-mainpage #mw-content-text #mp-2012-body { grid-template-columns: minmax(0, 1fr); }
+  body.wm-active.wm-mainpage #mw-content-text :is(#mp-upper, #mp-2012-body) { grid-template-columns: minmax(0, 1fr); }
   body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters) { grid-column: auto; }
 }
 @media (max-width: 560px) {
