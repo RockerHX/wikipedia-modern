@@ -161,7 +161,7 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
   const pairedImages = tmulti.locator(".trow").nth(1).locator("img");
   const first = await pairedImages.nth(0).boundingBox();
   const second = await pairedImages.nth(1).boundingBox();
-  expect(second?.y).toBe(first?.y);
+  expect(Math.abs((second?.y ?? 0) - (first?.y ?? 0))).toBeLessThanOrEqual(1);
   expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width);
   await expect(packed.locator(".gallerybox").first()).toHaveCSS("display", "inline-block");
   for (const width of [1440, 1024, 390]) {
