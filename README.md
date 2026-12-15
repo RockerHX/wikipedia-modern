@@ -11,6 +11,7 @@ A browser extension for a clean, Linear-inspired reading experience on Wikipedia
 - Dark and light themes, with the preference saved locally.
 - Article contents sidebar, active-section tracking, and Wikipedia search.
 - Restyled typography, infoboxes, tables, and collapsed navigation templates.
+- Themed infobox sections and legacy data tables, responsive image containers and galleries, and preserved maintenance status markers.
 - Modern English and Chinese Wikipedia main pages, with themed cards and responsive columns.
 - Switch back to Wikipedia's original view at any time.
 - English, Simplified Chinese, and Traditional Chinese UI that follows the page language; other languages fall back to English.
