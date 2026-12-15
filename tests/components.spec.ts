@@ -194,7 +194,9 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
   await expect(legacy).toHaveCSS("float", "right");
   await expect(modern).toHaveCSS("background-color", "rgb(22, 23, 27)");
   await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgb(22, 23, 27)");
-  await expect(tmulti.locator(".trow").nth(1)).toHaveCSS("margin-top", "4px");
+  await expect(tmulti.locator(".trow").nth(1)).toHaveCSS("margin-top", "8px");
+  await expect(tmulti.locator(".thumbinner")).toHaveCSS("border-radius", "8px");
+  await expect(tmulti.locator(".tsingle img").first()).toHaveCSS("border-radius", "6px");
   const pairedImages = tmulti.locator(".trow").nth(1).locator("img");
   const first = await pairedImages.nth(0).boundingBox();
   const second = await pairedImages.nth(1).boundingBox();

@@ -822,7 +822,21 @@ body.wm-active:not(.wm-mainpage) #mw-content-text :is(figcaption, .thumbcaption,
   line-height: 1.7;
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti .trow + .trow {
-  margin-top: 4px;
+  margin-top: 8px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti .thumbinner {
+  border: 1px solid var(--wm-border) !important;
+  border-radius: 8px;
+  background: var(--wm-surface);
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti .thumbimage {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 6px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti :is(.thumbimage, .tsingle) img {
+  display: block;
+  border-radius: 6px;
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .gallery.mw-gallery-packed .thumb {
   border: 1px solid var(--wm-border);
