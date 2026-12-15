@@ -6,6 +6,8 @@ const fixture = `<!doctype html>
   .infobox { float: right; border-collapse: collapse; background: #f8f9fa; border: 1px solid #a2a9b1; }
   .infobox-subheader { background: #cddeff; }
   .infobox-subbox { width: 100%; }
+  .tright { float: right; }
+  .tleft { float: left; }
 </style></head>
 <body class="ns-0 action-view skin-vector skin-vector-2022">
 <div class="mw-page-container"><div class="mw-content-container"><main id="content">
@@ -121,4 +123,70 @@ test("手写数据表跟随主题并局部滚动，保留布局表、状态色�
   await expect(parks).toHaveCSS("background-color", "rgb(255, 255, 255)");
   await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(249, 249, 249)");
   await expect(page.locator("#media-layout")).toHaveCSS("display", "table");
+});
+
+test("真实结构的图片容器保留排列和链接，在窄屏内收缩并恢复原版", async ({ page }) => {
+  const image = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='220'/%3E";
+  const img = (label: string, width: number): string => `<a href="#source"><img class="mw-file-element" width="${width}" height="${width / 2}" src="${image}" alt="${label}"></a>`;
+  const pictures = `<style>
+      figure[typeof~="mw:File/Thumb"] { display: table; float: right; margin: 0.5em 0 1.3em 1.4em; }
+      figure.mw-halign-left { float: left; }
+      figure > figcaption { display: table-caption; caption-side: bottom; }
+      .thumbinner { padding: 3px; border: 1px solid #c8ccd1; background: #f8f9fa; }
+      .tmulti .thumbinner { display: flex; flex-direction: column; }
+      .tmulti .trow { display: flex; flex-wrap: wrap; width: 100%; box-sizing: border-box; }
+      .tmulti .tsingle { margin: 1px; }
+      .gallerybox { display: inline-block; vertical-align: top; }
+    </style>
+    <figure id="modern-thumb" class="mw-halign-left" typeof="mw:File/Thumb">${img("现代图片", 360)}<figcaption>现代图片说明</figcaption></figure>
+    <div id="legacy-thumb" class="thumb tright"><div class="thumbinner" style="width:440px">${img("旧式图片", 432)}<div class="thumbcaption">旧式图片说明</div></div></div>
+    <div id="tmulti" class="thumb tmulti tnone center"><div class="thumbinner" style="width:292px;max-width:292px;border:none">
+      <div class="trow"><div class="tsingle" style="width:290px">${img("组合一", 288)}</div></div>
+      <div class="trow"><div class="tsingle" style="width:144px">${img("组合二", 142)}</div><div class="tsingle" style="width:144px">${img("组合三", 142)}</div></div>
+      <div class="thumbcaption">组合图片说明</div>
+    </div></div>
+    <ul id="packed" class="gallery mw-gallery-packed"><li class="gallerybox" style="width:162px"><div class="thumb" style="width:160px">${img("图片集一", 160)}</div><div class="gallerytext">图片集一</div></li><li class="gallerybox" style="width:162px"><div class="thumb" style="width:160px">${img("图片集二", 160)}</div><div class="gallerytext">图片集二</div></li></ul>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${pictures}<h2 id="history">`));
+  const modern = page.locator("#modern-thumb");
+  const legacy = page.locator("#legacy-thumb");
+  const tmulti = page.locator("#tmulti");
+  const packed = page.locator("#packed");
+  const originalMarkup = await page.locator(".mw-parser-output").innerHTML();
+  await expect(modern).toHaveCSS("float", "left");
+  await expect(modern).toHaveCSS("margin-left", "0px");
+  await expect(legacy).toHaveCSS("float", "right");
+  await expect(modern).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(tmulti.locator(".trow").nth(1)).toHaveCSS("margin-top", "4px");
+  const pairedImages = tmulti.locator(".trow").nth(1).locator("img");
+  const first = await pairedImages.nth(0).boundingBox();
+  const second = await pairedImages.nth(1).boundingBox();
+  expect(second?.y).toBe(first?.y);
+  expect(second!.x).toBeGreaterThanOrEqual(first!.x + first!.width);
+  await expect(packed.locator(".gallerybox").first()).toHaveCSS("display", "inline-block");
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+    for (const [theme, background, caption] of [
+      ["dark", "rgb(22, 23, 27)", "rgb(148, 149, 159)"],
+      ["light", "rgb(245, 245, 247)", "rgb(112, 113, 123)"],
+    ] as const) {
+      if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+      await expect(modern).toHaveCSS("background-color", background);
+      for (const selector of ["#modern-thumb figcaption", "#legacy-thumb .thumbcaption", "#packed .gallerytext"]) {
+        await expect(page.locator(selector).first()).toHaveCSS("color", caption);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  }
+  await expect(modern).toHaveCSS("float", "none");
+  await expect(legacy).toHaveCSS("float", "none");
+  await expect(modern.locator("img")).toHaveJSProperty("naturalWidth", 440);
+  await modern.getByRole("link").click();
+  await expect(page).toHaveURL(/#source$/);
+  await expect(page.locator(".mw-parser-output")).toHaveJSProperty("innerHTML", originalMarkup);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await showOriginal(page);
+  await expect(modern).toHaveCSS("float", "left");
+  await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(legacy.locator(".thumbinner")).toHaveCSS("width", "440px");
 });

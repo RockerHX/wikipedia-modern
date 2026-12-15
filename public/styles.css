@@ -779,6 +779,42 @@ body.wm-active:not(.wm-mainpage) #mw-content-text table:not([class]):not(.infobo
   max-width: 100%;
   overflow-x: auto;
 }
+/* Preserve the source image layout while containing fixed thumbnail widths. */
+body.wm-active:not(.wm-mainpage) #mw-content-text :is(figure[typeof~="mw:File/Thumb"], .thumb) {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .thumbinner {
+  max-width: calc(100% - 8px);
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text figure[typeof~="mw:File/Thumb"],
+body.wm-active:not(.wm-mainpage) #mw-content-text .thumb:is(.tleft, .tright) {
+  margin: 0 0 24px 24px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text figure[typeof~="mw:File/Thumb"].mw-halign-left,
+body.wm-active:not(.wm-mainpage) #mw-content-text .thumb.tleft {
+  margin: 0 24px 24px 0;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text figure[typeof~="mw:File/Thumb"]:is(.mw-halign-none, .mw-halign-center) {
+  margin: 0 auto 24px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text :is(figure[typeof~="mw:File/Thumb"], .thumb) img {
+  max-width: 100%;
+  height: auto;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text :is(figcaption, .thumbcaption, .gallerytext) {
+  color: var(--wm-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti .trow + .trow {
+  margin-top: 4px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .gallery.mw-gallery-packed .thumb {
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+  background: var(--wm-surface);
+}
 body.wm-active #mw-content-text .mw-parser-output .navbox {
   margin: 10px 0;
   padding: 0 !important;
@@ -975,6 +1011,10 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active .wm-brand::before { margin: 0; font-size: 16px; }
   body.wm-active .wm-original-button { padding: 0 6px; font-size: 11px; }
   body.wm-active #mw-content-text .infobox { float: none !important; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
+  body.wm-active:not(.wm-mainpage) #mw-content-text :is(figure[typeof~="mw:File/Thumb"], .thumb:is(.tleft, .tright)) {
+    float: none;
+    margin: 0 0 20px;
+  }
   body.wm-active.wm-mainpage .mw-page-container { padding: 80px 16px 24px; }
 }
 @media print {
