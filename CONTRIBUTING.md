@@ -15,6 +15,7 @@
 | `public/manifest.json` | 扩展权限、页面匹配和内容脚本声明（包括首帧运行时机） |
 | `public/_locales/` | Chrome 按浏览器语言选择的扩展名称与描述 |
 | `tests/reading.spec.ts` | 浏览器行为回归与不同视口、主题的布局检查 |
+| `tests/home.spec.ts` | 中英文首页、主题记忆、原版恢复和不支持页面的检查 |
 | `.github/workflows/ci.yml` | 构建、测试、ZIP 打包与标签发布 |
 
 界面以 Linear-inspired 为视觉方向，使用原生 CSS，不依赖组件库。主题样式应限定在 `body.wm-active` 下，避免影响原站；相邻维护提示（`.ambox`、`.tmbox`）作为独立信息块展示，之间保留 12px 垂直间距，并由浏览器测试覆盖。
@@ -24,6 +25,8 @@
 Vite 最终把这些模块合成一个 `dist/content.js`，同时复制 `public/` 文件。生产版与开发版使用同一个 Manifest；开发版通过编译常量开启检查工具，生产版移除相关分支。
 
 优先扩展现有职责明确的模块。只有独立行为或实际复用需求出现时再拆文件；不为单一函数创建通用层，也不按文件行数机械拆分。
+
+首页与词条由入口分别识别。首页支持 `en.wikipedia.org` 和 `zh.wikipedia.org` 的 Vector 阅读页，使用原站的 `page-Main_Page` 标记（兼容 `mw-mainpage`），不依赖本地化页面标题。首页保留原 DOM，不生成词条目录或面包屑；初始化时显示原页面，词条仍使用骨架屏。`wm-mainpage` 的布局样式必须同时限定 `wm-active`，确保切回原版能恢复原站布局。开发检查器目前只用于词条，首页开发工具条仍可切换视图和预览语言。
 
 ## 国际化
 

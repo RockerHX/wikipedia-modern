@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- Modern layouts for the English and Chinese Wikipedia main pages using the desktop Vector skin, with themed content cards and columns that stack in narrow windows.
+- Main pages share search, saved dark or light themes, and the original-view switch with article pages. Wikipedia's content, links, images, and interactions stay in place.
+
+### Fixed
+
+- Keep main-page content visible while initializing, without the article skeleton, article breadcrumb, or contents sidebar.
+- Leave unsupported main pages, editing pages, discussion pages, and other skins in their original layout.
+
+### 中文
+
+- 新增英文和中文 Wikipedia 桌面 Vector 首页适配，统一内容卡片与深浅主题，窄窗口下栏目纵向排列。
+- 首页支持搜索、主题记忆和切回原版；保留 Wikipedia 原有文字、链接、图片与交互。
+- 首页初始化期间保持原站内容可见，不再显示词条骨架屏、词条面包屑或文章目录。
+- 其他语言首页、编辑页、讨论页和其他皮肤保持原有布局。
+
 ## [1.0.0] - 2026-12-09
 
 ### First stable release

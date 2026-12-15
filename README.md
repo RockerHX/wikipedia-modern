@@ -11,8 +11,9 @@ A browser extension for a clean, Linear-inspired reading experience on Wikipedia
 - Dark and light themes, with the preference saved locally.
 - Article contents sidebar, active-section tracking, and Wikipedia search.
 - Restyled typography, infoboxes, tables, and collapsed navigation templates.
+- Modern English and Chinese Wikipedia main pages, with themed cards and responsive columns.
 - Switch back to Wikipedia's original view at any time.
-- English, Simplified Chinese, and Traditional Chinese UI that follows the article language; other languages fall back to English.
+- English, Simplified Chinese, and Traditional Chinese UI that follows the page language; other languages fall back to English.
 
 ## Install
 
@@ -36,8 +37,10 @@ Load `dist` as an unpacked extension. Development builds include the page switch
 Use the development toolbar's language selector to preview English or either Chinese variant on the same article.
 The selection persists across reloads; choose Auto to follow the page again.
 
-The extension currently supports Vector article pages. Wikipedia's main page, editing pages, and other skins
-keep their original layout.
+The extension supports desktop Vector article pages and the main pages on English and Chinese Wikipedia
+(`en.wikipedia.org` and `zh.wikipedia.org`, including Chinese language variants). Other main pages, editing,
+discussion, search and category pages, and other skins keep their original layout. A narrow desktop browser
+window is supported; the mobile Wikipedia skin is not included.
 
 ## Releases
 
