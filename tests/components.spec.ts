@@ -125,6 +125,43 @@ test("手写数据表跟随主题并局部滚动，保留布局表、状态色�
   await expect(page.locator("#media-layout")).toHaveCSS("display", "table");
 });
 
+test("传统四列表的表头与内容对齐，夜间名称不受原站白底保护规则压黑", async ({ page }) => {
+  const table = `<style>
+    html.skin-theme-clientpref-night body.ns-0 .mw-parser-output table[style*="background"] a:not(.mw-selflink) { color: var(--color-base-fixed, #202122); }
+  </style><table id="four-columns" border="1" style="background:#fff;border-collapse:collapse"><tbody>
+    <tr><th style="width:200px;background:#f9f9f9">名称</th><th style="width:65px;background:#f9f9f9">级别</th><th style="width:200px;background:#f9f9f9">名称</th><th style="width:65px;background:#f9f9f9">级别</th></tr>
+    <tr><td><a class="new" href="#source">都江堰森林公园</a></td><td>国家级</td><td><a href="#source">白水河自然保护区</a></td><td>省级</td></tr>
+    <tr><td><a href="#source">西岭雪山森林公园</a></td><td>国家级</td><td>数据状态</td><td class="notheme" style="background:#ffff00;color:#000"><a style="color:#000" href="#source">极高</a></td></tr>
+  </tbody></table>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${table}<h2 id="history">`));
+  const target = page.locator("#four-columns");
+  const markup = await target.evaluate(element => element.outerHTML);
+  for (const [theme, normal, missing] of [["dark", "rgb(163, 171, 255)", "rgb(207, 122, 122)"], ["light", "rgb(81, 91, 196)", "rgb(207, 122, 122)"]] as const) {
+    if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+    await expect(target.locator("a.new")).toHaveCSS("color", missing);
+    await expect(target.getByRole("link", { name: "白水河自然保护区" })).toHaveCSS("color", normal);
+    await expect(target.locator(".notheme a")).toHaveCSS("color", "rgb(0, 0, 0)");
+    for (const cell of await target.locator("tr:first-child th").all()) await expect(cell).toHaveCSS("text-align", "start");
+    const offsets = await target.evaluate(element => {
+      const rows = [...element.querySelectorAll("tr")];
+      return [...rows[0]!.children].map((header, index) => {
+        const textLeft = (cell: Element): number => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return range.getBoundingClientRect().left;
+        };
+        return Math.abs(textLeft(header) - textLeft(rows[1]!.children[index]!));
+      });
+    });
+    expect(offsets.every(offset => offset <= 1)).toBe(true);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(target).toHaveJSProperty("outerHTML", markup);
+  await showOriginal(page);
+  await expect(target.locator("th").first()).toHaveCSS("text-align", "center");
+});
+
 test("真实结构的图片容器保留排列和链接，在窄屏内收缩并恢复原版", async ({ page }) => {
   const image = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='220'/%3E";
   const img = (label: string, width: number): string => `<a href="#source"><img class="mw-file-element" width="${width}" height="${width / 2}" src="${image}" alt="${label}"></a>`;

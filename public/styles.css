@@ -765,6 +765,8 @@ body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class])
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > :is(td, th) {
   padding: 8px 12px;
+  text-align: start;
+  vertical-align: middle;
   border: 0;
   border-bottom: 1px solid var(--wm-border);
 }
@@ -777,6 +779,13 @@ body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class])
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > th[style*="#f9f9f9" i] {
   background: var(--wm-hover) !important;
+}
+/* Wikipedia's night-mode protection assumes these tables still have white backgrounds. */
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > :is(td, th):not([bgcolor], [style*="background" i], .notheme) a:not([style], .mw-selflink, .notheme a) {
+  color: var(--wm-link) !important;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > :is(td, th):not([bgcolor], [style*="background" i], .notheme) a.new:not([style], .notheme a) {
+  color: #cf7a7a !important;
 }
 /* Keep side-by-side legacy tables inside their original layout container. */
 body.wm-active:not(.wm-mainpage) #mw-content-text table:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > td > table[border="1"]:not([class])) {
