@@ -462,6 +462,53 @@ body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left > div, #mp-
   margin: 0 !important;
   padding: 18px;
 }
+body.wm-active.wm-mainpage #mw-content-text #mp-2012-column-right > div {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none;
+}
+body.wm-active.wm-mainpage #mw-content-text .mp-2012-column-right-block {
+  margin: 0;
+  padding: 24px;
+  border: 1px solid var(--wm-border);
+  border-radius: 12px;
+  background: var(--wm-surface);
+  color: var(--wm-text);
+  box-shadow: none;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#column-participate, #column-tips) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px;
+  gap: 12px 16px;
+  margin: 0;
+  color: var(--wm-text);
+  font-size: 15px;
+  line-height: 1.85;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#column-participate, #column-tips) > figure {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  float: none !important;
+  width: 56px !important;
+  margin: 0 !important;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#column-participate, #column-tips) > p {
+  grid-column: 1;
+  margin: 0;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#column-participate, #column-tips) > figure img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+body.wm-active.wm-mainpage #mw-content-text #column-participate-button {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  text-align: center;
+}
 body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters) {
   grid-column: 1 / -1;
   padding: 18px;

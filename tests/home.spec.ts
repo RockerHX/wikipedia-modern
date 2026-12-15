@@ -15,14 +15,16 @@ const englishHome = `<!doctype html>
 </body></html>`;
 
 const chineseHome = `<!doctype html>
-<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"><style>#mp-2012-links > table { border: 1px solid #eaecf0; background: white; width: 100%; }</style></head>
+<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"><style>#mp-2012-links > table { border: 1px solid #eaecf0; background: white; width: 100%; } #mp-2012-column-right-block-b { box-shadow:0 1px 3px #dde6ed; } #column-participate, #column-tips { margin-left:25px; }</style></head>
 <body class="action-view skin-vector skin-vector-2022 ns-4 page-Wikipedia_首页 page-Main_Page">
   <div class="vector-header-container">维基百科原站顶栏</div>
   <div class="mw-page-container"><div class="mw-page-container-inner"><div class="mw-content-container">
     <main id="content"><header class="vector-page-titlebar"><h1 id="firstHeading">维基百科:首页</h1></header>
       <div id="bodyContent"><div id="mw-content-text"><div id="mp-2012"><div id="mp-2012-banner" class="nomobile"><h2>维基百科</h2><p>海纳百川，有容乃大</p></div>
         <div id="mp-2012-body"><div id="mp-2012-column-left"><div><h2>典范条目</h2><p>认识 <a href="#featured-cn">沃尔夫冈·克洛尔</a>。</p><details id="mp-details-cn"><summary>更多内容</summary><p id="featured-cn">原有区块和交互保持可用。</p></details></div></div>
-        <div id="mp-2012-column-right"><div><h2>新闻动态</h2><p>中文维基百科新闻内容。</p></div></div>
+        <div id="mp-2012-column-right"><div><div id="mp-2012-column-right-block-a" class="mp-2012-column-right-block"><h2>新闻动态</h2><p>中文维基百科新闻内容。</p></div>
+        <div id="mp-2012-column-right-block-b" class="mp-2012-column-right-block"><div id="mp-2012-column-participate-block"><h2>参与维基百科</h2><div id="column-participate"><figure><img width="70" height="70" alt="参与"></figure><p>中文维基百科的成长依靠您的参与。</p><div id="column-participate-button"><a href="/wiki/Wikipedia:参与贡献">开始参与维基百科</a></div></div></div></div>
+        <div id="mp-2012-column-right-block-c" class="mp-2012-column-right-block"><div id="mp-2012-column-tips-block"><h2>维基百科提醒您</h2><div id="column-tips"><figure><img width="70" height="70" alt="提示"></figure><p>回退不过三原则：这项原则适用于所有维基人。</p></div></div></div></div></div>
         <div id="mp-2012-links"><table><tbody><tr><td><h3>站点链接</h3><a href="/wiki/Wikipedia:联络我们">联络我们</a></td><td><h3>认识维基百科</h3><a href="/wiki/Wikipedia:五大支柱">五大支柱</a></td><td><h3>常用工具</h3><a href="/wiki/Wikipedia:术语表">术语表</a></td></tr></tbody></table></div><div id="mp-2012-sisters">维基媒体计划</div></div></div>
       </div></div>
     </main>
@@ -110,6 +112,28 @@ for (const home of homePages) {
     await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
   });
 }
+
+test("参与与提示使用独立卡片，边框和图文间距随主题保持一致", async ({ page }) => {
+  await openHomePage(page, homePages[1].url, chineseHome);
+  for (const color of ["rgb(43, 44, 51)", "rgb(227, 227, 233)"]) {
+    for (const id of ["b", "c"]) {
+      const card = page.locator(`#mp-2012-column-right-block-${id}`);
+      await expect(card).toHaveCSS("border-top-color", color);
+      await expect(card).toHaveCSS("border-radius", "12px");
+      await expect(card).toHaveCSS("box-shadow", "none");
+    }
+    await expect(page.locator("#mp-2012-column-right > div")).toHaveCSS("border-top-width", "0px");
+    for (const id of ["column-participate", "column-tips"]) {
+      await expect(page.locator(`#${id}`)).toHaveCSS("margin-left", "0px");
+      await expect(page.locator(`#${id} > figure`)).toHaveCSS("width", "56px");
+    }
+    await page.locator(".wm-theme-button").click();
+  }
+  const development = await page.locator(".wm-dev-toolbar").count() > 0;
+  await page.locator(development ? ".wm-dev-original" : ".wm-original-button").click();
+  await expect(page.locator("#mp-2012-column-right-block-b")).not.toHaveCSS("box-shadow", "none");
+  await expect(page.locator("#column-tips")).toHaveCSS("margin-left", "25px");
+});
 
 test("中文站点链接只显示一层卡片，切回原版恢复表格边框", async ({ page }) => {
   await openHomePage(page, homePages[1].url, chineseHome);
