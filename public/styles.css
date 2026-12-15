@@ -741,6 +741,44 @@ body.wm-active #mw-content-text .wikitable th {
   background: var(--wm-hover);
   color: var(--wm-heading);
 }
+/* Legacy data tables use border="1" instead of the wikitable class. */
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) {
+  display: block;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 16px 0 !important;
+  overflow-x: auto;
+  border: 1px solid var(--wm-border) !important;
+  border-radius: 8px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--wm-surface) !important;
+  color: var(--wm-text);
+  font-size: 14px;
+  line-height: 1.7;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > :is(td, th) {
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--wm-border);
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr:last-child > :is(td, th) {
+  border-bottom: 0;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > th {
+  background: var(--wm-hover);
+  color: var(--wm-heading);
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) > tbody > tr > th[style*="#f9f9f9" i] {
+  background: var(--wm-hover) !important;
+}
+/* Keep side-by-side legacy tables inside their original layout container. */
+body.wm-active:not(.wm-mainpage) #mw-content-text table:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > td > table[border="1"]:not([class])) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
 body.wm-active #mw-content-text .mw-parser-output .navbox {
   margin: 10px 0;
   padding: 0 !important;

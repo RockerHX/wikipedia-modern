@@ -28,8 +28,8 @@ const fixture = `<!doctype html>
 <p id="source">参考来源</p>
 </div></div></main></div></div></body></html>`;
 
-const openComponents = async (page: Page): Promise<void> => {
-  await page.route("https://zh.wikipedia.org/**", (route) => route.fulfill({ body: fixture, contentType: "text/html" }));
+const openComponents = async (page: Page, html = fixture): Promise<void> => {
+  await page.route("https://zh.wikipedia.org/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
   await page.addInitScript(() => {
     Object.defineProperty(window, "chrome", {
       configurable: true,
@@ -82,4 +82,43 @@ test("城市信息框和嵌套子表跟随主题，保留状态色、折叠与�
   await expect(outer).toHaveCSS("background-color", "rgb(248, 249, 250)");
   await expect(page.getByText("市象征", { exact: true })).toHaveCSS("background-color", "rgb(205, 222, 255)");
   await expect(nested).toHaveAttribute("style", "width:22em;font-size:small;line-height:1.5em");
+});
+
+test("手写数据表跟随主题并局部滚动，保留布局表、状态色和原始属性", async ({ page }) => {
+  const tables = `<table id="parks" border="1" cellpadding="2" style="margin:0 0 1em 1em;background:#fff;border:1px #aaa solid;border-collapse:collapse;font-size:90%">
+    <tbody><tr><th style="width:200px;background:#f9f9f9">名称</th><th style="background:#f9f9f9">级别</th></tr>
+    <tr><td style="min-width:700px"><a href="#source">都江堰森林公园</a></td><td class="notheme" style="background:#ffff00;color:#000">国家级</td></tr></tbody></table>
+    <table id="media-layout"><tbody><tr><td><table id="media" border="1" style="background:#fff"><tbody><tr><th style="background:#f9f9f9">报纸</th></tr><tr><td style="min-width:500px">成都日报</td></tr></tbody></table></td><td>原有并排内容</td></tr></tbody></table>
+    <table id="layout"><tbody><tr><td>普通布局容器</td></tr></tbody></table>
+    <table class="wikitable" id="climate"><tbody><tr><th>气候</th></tr><tr><td class="notheme" style="background:#ff4200;color:#000">31.8</td></tr></tbody></table>
+    <table id="excluded-infobox" class="infobox" border="1"><tbody><tr><td><table id="excluded" border="1"><tbody><tr><th>信息框内部表</th></tr></tbody></table></td></tr></tbody></table>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${tables}<h2 id="history">`));
+  const parks = page.locator("#parks");
+  const originalMarkup = await parks.evaluate((el) => el.outerHTML);
+  await expect(parks).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(page.locator("#media")).toHaveCSS("display", "block");
+  await expect(page.locator("#layout")).toHaveCSS("display", "table");
+  await expect(page.locator("#excluded")).toHaveCSS("display", "table");
+  await expect(page.locator("#excluded-infobox")).toHaveCSS("display", "table");
+  await expect(parks.locator(".notheme")).toHaveCSS("background-color", "rgb(255, 255, 0)");
+  await expect(page.locator("#climate .notheme")).toHaveCSS("background-color", "rgb(255, 66, 0)");
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const selector of ["#parks", "#media-layout"]) {
+    const scrolls = await page.locator(selector).evaluate((table) => {
+      table.scrollLeft = 100;
+      return table.scrollWidth > table.clientWidth && table.scrollLeft > 0;
+    });
+    expect(scrolls).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator(".wm-theme-button").click();
+  await expect(parks).toHaveCSS("background-color", "rgb(245, 245, 247)");
+  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(parks).toHaveJSProperty("outerHTML", originalMarkup);
+  await showOriginal(page);
+  await expect(parks).toHaveCSS("display", "table");
+  await expect(parks).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(249, 249, 249)");
+  await expect(page.locator("#media-layout")).toHaveCSS("display", "table");
 });
