@@ -1,6 +1,6 @@
 # Notes for certification
 
-Wikipedia Modern is a free, independent, open-source reading interface for Wikipedia desktop article pages using the Vector skin. There is no login requirement, payment, account activation, or region-locked feature. The extension is not affiliated with the Wikimedia Foundation.
+Wikipedia Modern is a free, independent, open-source reading interface for Wikipedia desktop article pages and the English and Chinese main pages using the Vector skin. There is no login requirement, payment, account activation, or region-locked feature. The extension is not affiliated with the Wikimedia Foundation.
 
 ## Test steps
 
@@ -11,11 +11,12 @@ Wikipedia Modern is a free, independent, open-source reading interface for Wikip
 5. Use the browser's Back button. The previous article should be usable, with no persistent skeleton overlay.
 6. Select “Original view” to show Wikipedia's interface, then “Modern view” to restore the extension layout.
 7. Visit https://zh.wikipedia.org/wiki/艾伦·图灵?variant=zh-cn and https://zh.wikipedia.org/wiki/艾伦·图灵?variant=zh-tw to check Simplified and Traditional Chinese controls. The extension follows page language and does not translate article text.
-8. Open https://en.wikipedia.org/wiki/Main_Page. Unsupported page types, such as the main page and editing pages, should keep Wikipedia's original interface.
+8. Open https://en.wikipedia.org/wiki/Main_Page and https://zh.wikipedia.org/wiki/Wikipedia:%E9%A6%96%E9%A1%B5. Both main pages should show modern cards, search, theme and original-view controls. Main pages have their own skeleton during loading, without an article contents sidebar or article breadcrumb. Verify theme persistence and original-view restoration on these pages as well.
+9. Open an article's editing page or discussion page. These pages should keep Wikipedia's original interface. Other languages' main pages, other skins, and mobile Wikipedia are not included in the new main-page support.
 
 ## Privacy and build
 
-The only declared API permission is storage, used for a local theme preference. Site matching is limited to Wikipedia article URL patterns. There is no advertising, analytics, telemetry, remote extension code, or developer-operated backend. The production package excludes the development toolbar and inspector. Normal Wikipedia network requests are handled by the website.
+The only declared API permission is storage, used for a local theme preference. Site matching is limited to Wikipedia /wiki/* and /zh-*/* URL patterns. There is no advertising, analytics, telemetry, remote extension code, or developer-operated backend. The production package excludes the development toolbar and inspector. Normal Wikipedia network requests are handled by the website.
 
 Page loads depend on Wikipedia and the reviewer's network. If a document request is slow, please allow it to finish or retry another article; the extension cannot shorten server or connection delays.
 
