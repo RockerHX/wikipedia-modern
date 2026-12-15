@@ -16,7 +16,7 @@ export const createButton = (label: string, className: string): HTMLButtonElemen
 };
 
 export const createHeader = (
-  title: string,
+  title: string | null,
   labels: Messages,
   themeButton: HTMLButtonElement,
   originalButton: HTMLButtonElement,
@@ -27,9 +27,14 @@ export const createHeader = (
   brand.className = "wm-brand";
   brand.href = "/";
   brand.textContent = "Wikipedia";
-  const breadcrumb = document.createElement("span");
-  breadcrumb.className = "wm-breadcrumb";
-  breadcrumb.textContent = `${labels.article} / ${title}`;
+  if (title !== null) {
+    const breadcrumb = document.createElement("span");
+    breadcrumb.className = "wm-breadcrumb";
+    breadcrumb.textContent = `${labels.article} / ${title}`;
+    header.append(brand, breadcrumb);
+  } else {
+    header.append(brand);
+  }
   const search = document.createElement("form");
   search.className = "wm-search";
   search.action = "/w/index.php";
@@ -40,7 +45,7 @@ export const createHeader = (
   input.placeholder = labels.search;
   input.setAttribute("aria-label", labels.search);
   search.append(input);
-  header.append(brand, breadcrumb, search, themeButton, originalButton);
+  header.append(search, themeButton, originalButton);
   return header;
 };
 
@@ -133,9 +138,9 @@ export const createDevelopmentControls = (
 };
 
 type ReadingLanguageTargets = {
-  title: string;
+  title: string | null;
   header: HTMLElement;
-  sidebar: HTMLElement;
+  sidebar: HTMLElement | null;
   themeButton: HTMLButtonElement;
   originalButton: HTMLButtonElement;
   restoreButton: HTMLButtonElement;
@@ -144,17 +149,19 @@ type ReadingLanguageTargets = {
 
 export const updateReadingLanguage = (targets: ReadingLanguageTargets, labels: Messages): void => {
   const breadcrumb = targets.header.querySelector(".wm-breadcrumb");
-  if (breadcrumb) breadcrumb.textContent = `${labels.article} / ${targets.title}`;
+  if (breadcrumb && targets.title !== null) breadcrumb.textContent = `${labels.article} / ${targets.title}`;
   const search = targets.header.querySelector("input");
   if (search) {
     search.placeholder = labels.search;
     search.setAttribute("aria-label", labels.search);
   }
-  targets.sidebar.setAttribute("aria-label", labels.contents);
-  const heading = targets.sidebar.querySelector("h2");
-  if (heading) heading.textContent = labels.contents;
-  const overview = targets.sidebar.querySelector(".wm-toc-link");
-  if (overview) overview.textContent = labels.top;
+  if (targets.sidebar) {
+    targets.sidebar.setAttribute("aria-label", labels.contents);
+    const heading = targets.sidebar.querySelector("h2");
+    if (heading) heading.textContent = labels.contents;
+    const overview = targets.sidebar.querySelector(".wm-toc-link");
+    if (overview) overview.textContent = labels.top;
+  }
   targets.themeButton.setAttribute("aria-label", labels.theme);
   targets.themeButton.title = labels.theme;
   targets.originalButton.textContent = labels.original;

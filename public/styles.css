@@ -1,12 +1,6 @@
 .wm-header, .wm-sidebar { display: none; }
 
-html:not([data-wm-ready]),
-html.wm-pending:not([data-wm-ready]) {
-  background: #101114 !important;
-  color-scheme: dark;
-}
-html:not([data-wm-ready]) body,
-html.wm-pending:not([data-wm-ready]) body {
+html:not([data-wm-ready]) body.ns-0.action-view.skin-vector:not(.mw-mainpage):not(.page-Main_Page) {
   visibility: hidden !important;
   background: #101114 !important;
 }
@@ -360,6 +354,71 @@ body.wm-active .mw-content-container {
   max-width: 1080px;
   margin: 0 auto;
 }
+body.wm-active.wm-mainpage .mw-page-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 96px 40px 48px;
+}
+body.wm-active.wm-mainpage .mw-content-container { max-width: none; }
+body.wm-active.wm-mainpage :is(.vector-page-titlebar, #firstHeading) { display: none !important; }
+body.wm-active.wm-mainpage #mw-content-text {
+  overflow-wrap: normal;
+  font-size: 15px;
+  line-height: 1.7;
+}
+body.wm-active.wm-mainpage #mw-content-text p { margin: 0 0 12px; }
+body.wm-active.wm-mainpage #mw-content-text :is(h2, h3) {
+  margin: 0 0 14px;
+  padding: 0 0 10px;
+  border: 0;
+  color: var(--wm-heading);
+  font-size: 20px;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(.mp-box, .MainPageBG, #mp-2012-column-left > div, #mp-2012-column-right > div, #mp-2012-links, #mp-2012-sisters) {
+  border: 1px solid var(--wm-border) !important;
+  border-radius: 12px;
+  background: var(--wm-surface) !important;
+  color: var(--wm-text) !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
+body.wm-active.wm-mainpage #mw-content-text #mp-topbanner {
+  margin-bottom: 16px;
+  padding: 20px 24px !important;
+}
+body.wm-active.wm-mainpage #mw-content-text #mp-2012-banner {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--wm-border);
+  border-radius: 12px;
+  background: var(--wm-surface);
+  color: var(--wm-text);
+}
+body.wm-active.wm-mainpage #mw-content-text #mp-upper { gap: 16px; }
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-left, #mp-right) { box-sizing: border-box; padding: 16px !important; }
+body.wm-active.wm-mainpage #mw-content-text .mp-h2 {
+  margin: 0 0 14px !important;
+  padding: 11px 13px !important;
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--wm-hover) !important;
+  color: var(--wm-heading) !important;
+  font-size: 18px !important;
+}
+body.wm-active.wm-mainpage #mw-content-text #mp-2012-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .9fr);
+  gap: 16px;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left, #mp-2012-column-right) {
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-column-left > div, #mp-2012-column-right > div) { padding: 18px; }
+body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters) {
+  grid-column: 1 / -1;
+  padding: 18px;
+}
 body.wm-active :is(.vector-header-container, .vector-column-start, .vector-column-end, .vector-sticky-header, .vector-page-toolbar, .vector-sitenotice-container, #siteNotice, #mw-navigation, #mw-head, #mw-panel, #siteSub, #contentSub, #contentSub2, #jump-to-nav, #toc, .mw-indicators, .vector-page-titlebar > :not(#firstHeading)) {
   display: none !important;
 }
@@ -656,9 +715,16 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
 @media (max-width: 800px) {
   body.wm-active .wm-sidebar { display: none; }
   body.wm-active .mw-page-container { margin-left: 0; padding: 92px 24px 24px; }
+  body.wm-active.wm-mainpage .mw-page-container { padding: 88px 24px 32px; }
   body.wm-active .wm-header { gap: 8px; padding: 0 16px; }
   body.wm-active .wm-brand { flex-basis: auto; }
   body.wm-active #firstHeading { font-size: 29px; }
+}
+@media (max-width: 900px) {
+  body.wm-active.wm-mainpage #mw-content-text #mp-upper { display: flex; flex-direction: column; }
+  body.wm-active.wm-mainpage #mw-content-text :is(#mp-left, #mp-right) { width: 100%; }
+  body.wm-active.wm-mainpage #mw-content-text #mp-2012-body { grid-template-columns: minmax(0, 1fr); }
+  body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters) { grid-column: auto; }
 }
 @media (max-width: 560px) {
   .wm-dev-label { display: none; }
@@ -668,6 +734,7 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active .wm-brand::before { margin: 0; font-size: 16px; }
   body.wm-active .wm-original-button { padding: 0 6px; font-size: 11px; }
   body.wm-active #mw-content-text .infobox { float: none !important; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
+  body.wm-active.wm-mainpage .mw-page-container { padding: 80px 16px 24px; }
 }
 @media print {
   .wm-dev-toolbar { display: none; }

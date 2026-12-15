@@ -12,10 +12,23 @@ import {
 
 declare const __WIKIPEDIA_MODERN_DEV__: boolean;
 
+type PageKind = "article" | "mainpage";
+
 type PageElements = {
   body: HTMLElement;
   title: HTMLElement;
   article: HTMLElement;
+  kind: PageKind;
+};
+
+const articleSelector = ".ns-0.action-view.skin-vector:not(.mw-mainpage):not(.page-Main_Page)";
+
+const pageKindForBody = (body: HTMLElement | null): PageKind | null => {
+  if (body?.matches(".action-view.skin-vector:is(.mw-mainpage, .page-Main_Page)")) {
+    return /^(en|zh)\.wikipedia\.org$/.test(window.location.hostname) ? "mainpage" : null;
+  }
+  if (body?.matches(articleSelector)) return "article";
+  return null;
 };
 
 const shouldClaimFirstPaintPath = (path: string): boolean =>
@@ -103,7 +116,26 @@ const createLoadingScreen = (): HTMLElement => {
 };
 
 const loadingScreen = shouldClaimFirstPaint() ? createLoadingScreen() : null;
+let loadingScreenObserver: MutationObserver | null = null;
+
+const attachLoadingScreen = (): void => {
+  if (!loadingScreen) return;
+  const body = document.body;
+  if (!body) {
+    if (!loadingScreenObserver) {
+      loadingScreenObserver = new MutationObserver(attachLoadingScreen);
+      loadingScreenObserver.observe(document.documentElement, { childList: true, subtree: true });
+    }
+    return;
+  }
+
+  loadingScreenObserver?.disconnect();
+  loadingScreenObserver = null;
+  if (pageKindForBody(body) === "article") document.documentElement.append(loadingScreen);
+};
+
 const showNavigationLoading = (): void => {
+  if (pageKindForBody(document.body) !== "article") return;
   if (document.querySelector(".wm-loading-screen:not(.is-ready)")) return;
   document.documentElement.append(createLoadingScreen());
 };
@@ -114,6 +146,8 @@ const releaseRestoredPage = (event: PageTransitionEvent): void => {
 };
 
 const releaseFirstPaint = (): void => {
+  loadingScreenObserver?.disconnect();
+  loadingScreenObserver = null;
   const root = document.documentElement;
   root.dataset.wmReady = "true";
   root.classList.remove("wm-pending");
@@ -125,8 +159,9 @@ const findPageElements = (): PageElements | null => {
   const body = document.body;
   const title = document.getElementById("firstHeading");
   const article = document.getElementById("mw-content-text");
-  if (!body || !title || !article) return null;
-  return { body, title, article };
+  const kind = pageKindForBody(body);
+  if (!body || !title || !article || !kind) return null;
+  return { body, title, article, kind };
 };
 
 const waitForPageElements = (): Promise<PageElements | null> => {
@@ -142,7 +177,7 @@ const waitForPageElements = (): Promise<PageElements | null> => {
 
 if (shouldClaimFirstPaint()) {
   document.documentElement.classList.add("wm-pending");
-  if (loadingScreen) document.documentElement.append(loadingScreen);
+  attachLoadingScreen();
 
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -171,15 +206,10 @@ const initialize = async (): Promise<void> => {
     releaseFirstPaint();
     return;
   }
-  const { body, title, article } = elements;
-  // shortcut: only desktop Vector article views; add other skins after the reading layout is validated.
-  if (!body.matches(".ns-0.action-view.skin-vector:not(.mw-mainpage)")) {
-    releaseFirstPaint();
-    return;
-  }
+  const { body, title, article, kind } = elements;
 
   const root = document.documentElement;
-  const originalMetrics = __WIKIPEDIA_MODERN_DEV__
+  const originalMetrics = __WIKIPEDIA_MODERN_DEV__ && kind === "article"
     ? (() => {
       const pending = root.classList.contains("wm-pending");
       const ready = root.dataset.wmReady;
@@ -203,9 +233,9 @@ const initialize = async (): Promise<void> => {
   const originalButton = createButton(labels.original, "wm-original-button");
   const restoreButton = createButton(labels.restore, "wm-restore-button");
   restoreButton.hidden = true;
-  const header = createHeader(titleText, labels, themeButton, originalButton);
-  const headings = [...article.querySelectorAll<HTMLHeadingElement>("h2, h3")];
-  const sidebar = createContents(headings, labels);
+  const header = createHeader(kind === "article" ? titleText : null, labels, themeButton, originalButton);
+  const headings = kind === "article" ? [...article.querySelectorAll<HTMLHeadingElement>("h2, h3")] : [];
+  const sidebar = kind === "article" ? createContents(headings, labels) : null;
   const inspector = originalMetrics ? createInspector(article, originalMetrics, labels) : null;
   const development = __WIKIPEDIA_MODERN_DEV__
     ? createDevelopmentControls(labels, inspector?.button || null, preference)
@@ -228,14 +258,15 @@ const initialize = async (): Promise<void> => {
     development.languageSelect.addEventListener("change", () => {
       const preference = languagePreferenceFrom(development.languageSelect.value);
       const messages = messagesForLanguage(document.documentElement.lang, preference);
-      updateReadingLanguage({ title: titleText, header, sidebar, themeButton, originalButton, restoreButton, development }, messages);
+      updateReadingLanguage({ title: kind === "article" ? titleText : null, header, sidebar, themeButton, originalButton, restoreButton, development }, messages);
       inspector?.updateLanguage(messages);
       void chrome.storage.local.set({ developmentLocale: preference });
     });
   }
 
-  trackCurrentSection(sidebar, title, headings);
-  body.prepend(header, sidebar, restoreButton);
+  if (sidebar) trackCurrentSection(sidebar, title, headings);
+  if (kind === "mainpage") body.classList.add("wm-mainpage");
+  body.prepend(header, ...(sidebar ? [sidebar] : []), restoreButton);
   if (development) body.prepend(development.toolbar);
   if (inspector) body.append(inspector.panel);
   body.classList.add("wm-active");
