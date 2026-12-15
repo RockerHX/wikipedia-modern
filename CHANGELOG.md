@@ -11,6 +11,7 @@
 
 - Show a main-page skeleton with a welcome banner and content cards while initializing, preventing the original white layout from flashing. Main pages do not create an article breadcrumb or contents sidebar.
 - Leave unsupported main pages, editing pages, discussion pages, and other skins in their original layout.
+- Remove the duplicate inner table border from the Chinese main page's site links card; switching to the original view restores it.
 
 ### 中文
 
@@ -18,6 +19,7 @@
 - 首页支持搜索、主题记忆和切回原版；保留 Wikipedia 原有文字、链接、图片与交互。
 - 首页初始化时显示欢迎区域和内容卡片的专用骨架，避免原站白色布局闪现；首页不生成词条面包屑或文章目录。
 - 其他语言首页、编辑页、讨论页和其他皮肤保持原有布局。
+- 去掉中文首页站点链接卡片内重复的表格边框，切回原版时恢复原站样式。
 
 ## [1.0.0] - 2026-12-09
 

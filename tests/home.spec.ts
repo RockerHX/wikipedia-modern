@@ -15,7 +15,7 @@ const englishHome = `<!doctype html>
 </body></html>`;
 
 const chineseHome = `<!doctype html>
-<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"></head>
+<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"><style>#mp-2012-links > table { border: 1px solid #eaecf0; background: white; width: 100%; }</style></head>
 <body class="action-view skin-vector skin-vector-2022 ns-4 page-Wikipedia_首页 page-Main_Page">
   <div class="vector-header-container">维基百科原站顶栏</div>
   <div class="mw-page-container"><div class="mw-page-container-inner"><div class="mw-content-container">
@@ -23,7 +23,7 @@ const chineseHome = `<!doctype html>
       <div id="bodyContent"><div id="mw-content-text"><div id="mp-2012"><div id="mp-2012-banner" class="nomobile"><h2>维基百科</h2><p>海纳百川，有容乃大</p></div>
         <div id="mp-2012-body"><div id="mp-2012-column-left"><div><h2>典范条目</h2><p>认识 <a href="#featured-cn">沃尔夫冈·克洛尔</a>。</p><details id="mp-details-cn"><summary>更多内容</summary><p id="featured-cn">原有区块和交互保持可用。</p></details></div></div>
         <div id="mp-2012-column-right"><div><h2>新闻动态</h2><p>中文维基百科新闻内容。</p></div></div>
-        <div id="mp-2012-links">站点链接</div><div id="mp-2012-sisters">维基媒体计划</div></div></div>
+        <div id="mp-2012-links"><table><tbody><tr><td><h3>站点链接</h3><a href="/wiki/Wikipedia:联络我们">联络我们</a></td><td><h3>认识维基百科</h3><a href="/wiki/Wikipedia:五大支柱">五大支柱</a></td><td><h3>常用工具</h3><a href="/wiki/Wikipedia:术语表">术语表</a></td></tr></tbody></table></div><div id="mp-2012-sisters">维基媒体计划</div></div></div>
       </div></div>
     </main>
   </div></div></div>
@@ -110,6 +110,23 @@ for (const home of homePages) {
     await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "light");
   });
 }
+
+test("中文站点链接只显示一层卡片，切回原版恢复表格边框", async ({ page }) => {
+  await openHomePage(page, homePages[1].url, chineseHome);
+  const card = page.locator("#mp-2012-links");
+  const table = card.locator(":scope > table");
+  const originalText = await table.textContent();
+  await expect(card).toHaveCSS("border-top-width", "1px");
+  await expect(table).toHaveCSS("border-top-width", "0px");
+  await expect(table).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await page.locator(".wm-theme-button").click();
+  await expect(table).toHaveCSS("border-top-width", "0px");
+  const development = await page.locator(".wm-dev-toolbar").count() > 0;
+  await page.locator(development ? ".wm-dev-original" : ".wm-original-button").click();
+  await expect(table).toHaveCSS("border-top-width", "1px");
+  expect(await table.textContent()).toBe(originalText);
+  await expect(card.getByRole("link")).toHaveCount(3);
+});
 
 const unsupportedPages = [
   { name: "其他语言首页", url: "https://fr.wikipedia.org/wiki/Main_Page", classes: "action-view skin-vector ns-0 page-Main_Page" },

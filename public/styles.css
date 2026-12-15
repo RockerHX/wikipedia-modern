@@ -466,6 +466,10 @@ body.wm-active.wm-mainpage #mw-content-text :is(#mp-2012-links, #mp-2012-sisters
   grid-column: 1 / -1;
   padding: 18px;
 }
+body.wm-active.wm-mainpage #mw-content-text #mp-2012-links > table {
+  border: 0;
+  background: transparent;
+}
 body.wm-active :is(.vector-header-container, .vector-column-start, .vector-column-end, .vector-sticky-header, .vector-page-toolbar, .vector-sitenotice-container, #siteNotice, #mw-navigation, #mw-head, #mw-panel, #siteSub, #contentSub, #contentSub2, #jump-to-nav, #toc, .mw-indicators, .vector-page-titlebar > :not(#firstHeading)) {
   display: none !important;
 }
