@@ -15,7 +15,7 @@ const englishHome = `<!doctype html>
 </body></html>`;
 
 const chineseHome = `<!doctype html>
-<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"><style>#mp-2012-links > table { border: 1px solid #eaecf0; background: white; width: 100%; } #mp-2012-column-right-block-b { box-shadow:0 1px 3px #dde6ed; } #column-participate, #column-tips { margin-left:25px; }</style></head>
+<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8"><style>#mp-2012-links > table { border: 1px solid #eaecf0; background: white; width: 100%; } #mp-2012-column-right-block-b { box-shadow:0 1px 3px #dde6ed; } #column-participate, #column-tips { margin-left:25px; } #mp-2012-sisters { margin-top:50px; } #mp-2012-sisters > div { margin:-40px auto 0; width:45px; } figure { margin: 16px 40px; }</style></head>
 <body class="action-view skin-vector skin-vector-2022 ns-4 page-Wikipedia_首页 page-Main_Page">
   <div class="vector-header-container">维基百科原站顶栏</div>
   <div class="mw-page-container"><div class="mw-page-container-inner"><div class="mw-content-container">
@@ -25,7 +25,8 @@ const chineseHome = `<!doctype html>
         <div id="mp-2012-column-right"><div><div id="mp-2012-column-right-block-a" class="mp-2012-column-right-block"><h2>新闻动态</h2><p>中文维基百科新闻内容。</p></div>
         <div id="mp-2012-column-right-block-b" class="mp-2012-column-right-block"><div id="mp-2012-column-participate-block"><h2>参与维基百科</h2><div id="column-participate"><figure><img width="70" height="70" alt="参与"></figure><p>中文维基百科的成长依靠您的参与。</p><div id="column-participate-button"><a href="/wiki/Wikipedia:参与贡献">开始参与维基百科</a></div></div></div></div>
         <div id="mp-2012-column-right-block-c" class="mp-2012-column-right-block"><div id="mp-2012-column-tips-block"><h2>维基百科提醒您</h2><div id="column-tips"><figure><img width="70" height="70" alt="提示"></figure><p>回退不过三原则：这项原则适用于所有维基人。</p></div></div></div></div></div>
-        <div id="mp-2012-links"><table><tbody><tr><td><h3>站点链接</h3><a href="/wiki/Wikipedia:联络我们">联络我们</a></td><td><h3>认识维基百科</h3><a href="/wiki/Wikipedia:五大支柱">五大支柱</a></td><td><h3>常用工具</h3><a href="/wiki/Wikipedia:术语表">术语表</a></td></tr></tbody></table></div><div id="mp-2012-sisters">维基媒体计划</div></div></div>
+        <div id="mp-2012-links"><table><tbody><tr><td><h3>站点链接</h3><a href="/wiki/Wikipedia:联络我们">联络我们</a></td><td><h3>认识维基百科</h3><a href="/wiki/Wikipedia:五大支柱">五大支柱</a></td><td><h3>常用工具</h3><a href="/wiki/Wikipedia:术语表">术语表</a></td></tr></tbody></table></div>
+        <div id="mp-2012-sisters"><div><figure><span><img width="45" height="45" alt="维基媒体"></span></figure></div><p style="text-align:center">维基百科由非营利组织维基媒体基金会运作。基金会旗下还有其他维基计划：</p><table style="width:90%"><tbody><tr><td><img width="35" height="35" alt="维基词典"></td><td><a href="https://zh.wiktionary.org/">维基词典</a><br>多语言字词典</td><td><img width="35" height="35" alt="维基文库"></td><td><a href="https://zh.wikisource.org/">维基文库</a><br>自由内容的图书馆</td></tr></tbody></table></div></div></div>
       </div></div>
     </main>
   </div></div></div>
@@ -133,6 +134,27 @@ test("参与与提示使用独立卡片，边框和图文间距随主题保持�
   await page.locator(development ? ".wm-dev-original" : ".wm-original-button").click();
   await expect(page.locator("#mp-2012-column-right-block-b")).not.toHaveCSS("box-shadow", "none");
   await expect(page.locator("#column-tips")).toHaveCSS("margin-left", "25px");
+});
+
+test("站点链接居中排列，姊妹项目 logo 与说明分开且保留原版布局", async ({ page }) => {
+  await openHomePage(page, homePages[1].url, chineseHome);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const cell of await page.locator("#mp-2012-links td").all()) await expect(cell).toHaveCSS("text-align", "center");
+    const geometry = await page.evaluate(() => {
+      const card = document.getElementById("mp-2012-sisters")!.getBoundingClientRect();
+      const logo = document.querySelector("#mp-2012-sisters > div img")!.getBoundingClientRect();
+      const text = document.querySelector("#mp-2012-sisters > p")!.getBoundingClientRect();
+      return { topGap: logo.top - card.top, textGap: text.top - logo.bottom, centered: Math.abs((logo.left + logo.right) / 2 - (card.left + card.right) / 2) < 1 };
+    });
+    expect(geometry.topGap).toBeGreaterThanOrEqual(28);
+    expect(geometry.textGap).toBeGreaterThanOrEqual(16);
+    expect(geometry.centered).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  const development = await page.locator(".wm-dev-toolbar").count() > 0;
+  await page.locator(development ? ".wm-dev-original" : ".wm-original-button").click();
+  await expect(page.locator("#mp-2012-sisters > div")).toHaveCSS("margin-top", "-40px");
 });
 
 test("中文站点链接只显示一层卡片，切回原版恢复表格边框", async ({ page }) => {

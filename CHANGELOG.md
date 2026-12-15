@@ -12,6 +12,7 @@
 - Show a main-page skeleton with a welcome banner and content cards while initializing, preventing the original white layout from flashing. Main pages do not create an article breadcrumb or contents sidebar.
 - Leave unsupported main pages, editing pages, discussion pages, and other skins in their original layout.
 - Remove the duplicate inner table border from the Chinese main page's site links card; switching to the original view restores it.
+- Give participation and tips their own themed cards, center the site links, and space the sister projects logo and introduction inside their card.
 
 ### 中文
 
@@ -20,6 +21,7 @@
 - 首页初始化时显示欢迎区域和内容卡片的专用骨架，避免原站白色布局闪现；首页不生成词条面包屑或文章目录。
 - 其他语言首页、编辑页、讨论页和其他皮肤保持原有布局。
 - 去掉中文首页站点链接卡片内重复的表格边框，切回原版时恢复原站样式。
+- 统一参与区与提示区的卡片和图文间距，居中排列站点链接，并将姊妹项目 logo 与说明文字放回卡片内部留出间隔。
 
 ## [1.0.0] - 2026-12-09
 
