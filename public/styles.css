@@ -687,6 +687,31 @@ body.wm-active #mw-content-text .infobox img {
   border-radius: 5px;
 }
 body.wm-active #mw-content-text .infobox :is(.infobox-header, .infobox-label) { color: var(--wm-heading); }
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox {
+  border-collapse: separate;
+  background: var(--wm-surface) !important;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox-title, .infobox-above, .infobox-header, .infobox-subheader) {
+  padding: 8px;
+  background: var(--wm-hover) !important;
+  color: var(--wm-heading) !important;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox, .infobox-subbox) {
+  float: none !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  font-size: inherit;
+  line-height: inherit;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox, .infobox-subbox) :is(.infobox-title, .infobox-above) {
+  font-size: inherit;
+}
 body.wm-active #mw-content-text .wikitable :is(td, th) {
   padding: 8px 12px;
   border-color: var(--wm-border);

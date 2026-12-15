@@ -1,0 +1,85 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const fixture = `<!doctype html>
+<html lang="zh-CN" class="skin-theme-clientpref-day"><head><meta charset="utf-8">
+<style>
+  .infobox { float: right; border-collapse: collapse; background: #f8f9fa; border: 1px solid #a2a9b1; }
+  .infobox-subheader { background: #cddeff; }
+  .infobox-subbox { width: 100%; }
+</style></head>
+<body class="ns-0 action-view skin-vector skin-vector-2022">
+<div class="mw-page-container"><div class="mw-content-container"><main id="content">
+<h1 id="firstHeading">成都市</h1><div id="mw-content-text"><div class="mw-parser-output">
+<table class="infobox ib-settlement"><tbody>
+  <tr><th colspan="2" class="infobox-above">成都市</th></tr>
+  <tr><td colspan="2" class="infobox-subheader">地级市</td></tr>
+  <tr><th class="infobox-label">人口</th><td>2140.3 万</td></tr>
+  <tr><td colspan="2" class="infobox-subheader" style="background-color:#cddeff">市象征</td></tr>
+  <tr><td colspan="2"><span class="notheme" style="background:#00c400;color:#fff">极高</span></td></tr>
+  <tr><td colspan="2"><table class="infobox" style="width:22em;font-size:small;line-height:1.5em"><tbody>
+    <tr><td colspan="2" class="infobox-subheader" style="background:#b0c4de">汉语名称</td></tr>
+    <tr><td colspan="2"><table class="infobox-subbox mw-collapsible"><tbody>
+      <tr><th class="infobox-above" style="background:#f9ffbc;font-size:100%"><button aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')==='false'?'true':'false');document.getElementById('pronunciation').hidden=!document.getElementById('pronunciation').hidden">展开标音</button></th></tr>
+      <tr id="pronunciation" hidden><td class="infobox-header" style="background:#dcffc9;color:inherit">Chéngdū</td></tr>
+    </tbody></table></td></tr>
+  </tbody></table></td></tr>
+</tbody></table>
+<p>正文、<a href="#source">引用</a>与信息框保持原样。</p><h2 id="history">历史</h2>
+<p id="source">参考来源</p>
+</div></div></main></div></div></body></html>`;
+
+const openComponents = async (page: Page): Promise<void> => {
+  await page.route("https://zh.wikipedia.org/**", (route) => route.fulfill({ body: fixture, contentType: "text/html" }));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "chrome", {
+      configurable: true,
+      value: { storage: { local: { get: async () => ({ theme: "dark" }), set: async () => {} } } },
+    });
+  });
+  await page.goto("https://zh.wikipedia.org/wiki/成都市");
+  await page.addStyleTag({ path: "dist/styles.css" });
+  await page.addScriptTag({ path: "dist/content.js" });
+  await expect(page.locator("body")).toHaveClass(/wm-active/);
+};
+
+const showOriginal = async (page: Page): Promise<void> => {
+  const development = page.locator(".wm-dev-original");
+  await (await development.count() ? development : page.locator(".wm-original-button")).click();
+};
+
+test("城市信息框和嵌套子表跟随主题，保留状态色、折叠与原版样式", async ({ page }) => {
+  await openComponents(page);
+  const outer = page.locator(".ib-settlement");
+  const nested = page.locator(".infobox .infobox");
+  const subbox = page.locator(".infobox-subbox");
+  const originalMarkup = await outer.innerHTML();
+  await expect(outer).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(outer).toHaveCSS("border-collapse", "separate");
+  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(page.getByText("市象征", { exact: true })).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  for (const table of [nested, subbox]) {
+    await expect(table).toHaveCSS("float", "none");
+    await expect(table).toHaveCSS("margin-left", "0px");
+    await expect(table).toHaveCSS("padding", "0px");
+    await expect(table).toHaveCSS("border-top-width", "0px");
+  }
+  const expand = page.getByRole("button", { name: "展开标音" });
+  await expand.click();
+  await expect(page.locator("#pronunciation")).toBeVisible();
+  await expect(expand).toHaveAttribute("aria-expanded", "true");
+  await expand.click();
+  await expect(page.locator("#pronunciation")).toBeHidden();
+  await page.locator(".wm-theme-button").click();
+  await expect(outer).toHaveCSS("background-color", "rgb(245, 245, 247)");
+  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(page.locator(".notheme")).toHaveCSS("background-color", "rgb(0, 196, 0)");
+  await expect(outer).toHaveJSProperty("innerHTML", originalMarkup);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const fits = await nested.evaluate((table) => table.getBoundingClientRect().width <= (table.parentElement?.getBoundingClientRect().width ?? 0));
+  expect(fits).toBe(true);
+  await showOriginal(page);
+  await expect(outer).toHaveCSS("border-collapse", "collapse");
+  await expect(outer).toHaveCSS("background-color", "rgb(248, 249, 250)");
+  await expect(page.getByText("市象征", { exact: true })).toHaveCSS("background-color", "rgb(205, 222, 255)");
+  await expect(nested).toHaveAttribute("style", "width:22em;font-size:small;line-height:1.5em");
+});
