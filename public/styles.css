@@ -656,6 +656,23 @@ body.wm-active :is(.hatnote, .dablink) {
   color: var(--wm-muted);
   font-size: 13px;
 }
+body.wm-active:not(.wm-mainpage) #mw-content-text :is(.hatnote, .dablink) {
+  box-sizing: border-box;
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--wm-border);
+  border-radius: 8px;
+  background: var(--wm-surface) !important;
+  color: var(--wm-muted);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.7;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .hatnote-notice-img {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
 body.wm-active #mw-content-text :is(.infobox, .wikitable, .navbox, .vertical-navbox, .metadata, .ambox, .tmbox, .thumbinner, figure[typeof~="mw:File/Thumb"]) {
   border-radius: 8px;
   background: var(--wm-surface);
@@ -667,9 +684,43 @@ body.wm-active #mw-content-text :is(.infobox, .wikitable, .navbox, .vertical-nav
 }
 body.wm-active #mw-content-text :is(.ambox, .tmbox) {
   margin: 0 auto 12px;
+  border-collapse: separate;
+  border-spacing: 0;
   border-top: 1px solid var(--wm-border);
   border-right: 1px solid var(--wm-border);
   border-bottom: 1px solid var(--wm-border);
+  border-left-width: 4px;
+  background: var(--wm-surface) !important;
+  font-size: 13px;
+  line-height: 1.7;
+}
+body.wm-active #mw-content-text .ambox-content {
+  border-left-color: #f28500 !important;
+}
+body.wm-active #mw-content-text .ambox-style {
+  border-left-color: #fc3 !important;
+}
+body.wm-active #mw-content-text :is(.ambox, .tmbox) > tbody > tr > :is(td, th) {
+  padding: 10px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--wm-text);
+  vertical-align: middle;
+}
+body.wm-active #mw-content-text :is(.ambox, .tmbox) > tbody > tr > :first-child:has(+ td) {
+  width: 28px;
+  padding-right: 0;
+  text-align: center;
+}
+body.wm-active #mw-content-text :is(.ambox, .tmbox) img {
+  display: block;
+  width: auto;
+  max-width: 24px;
+  height: auto;
+  margin: 0 auto;
+}
+body.wm-active #mw-content-text :is(.ambox, .tmbox) a {
+  color: var(--wm-link);
 }
 body.wm-active #mw-content-text .infobox {
   width: 280px;

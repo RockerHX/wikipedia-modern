@@ -234,16 +234,21 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
   const auxiliaries = `<style>
     .ambox { border: 1px solid #a2a9b1; border-left: 10px solid #36c; background: #fbfbfb; }
     .ambox-content { border-left-color: #f28500; }
+    .ambox-style { border-left-color: #fc3; }
+    html.skin-theme-clientpref-night .ambox { background: transparent !important; border-left-color: #54595d; }
+    html.skin-theme-clientpref-night :is(.ambox-content, .ambox-style) { border-left-color: #54595d; }
     .tmbox { border: 1px solid #a2a9b1; border-left: 10px solid #b32424; background: #f8f9fa; }
     .navbox-inner, .navbox-subgroup { width: 100%; border-spacing: 0; }
     .navbox-title { background: #ccf; }
     .navbox-group { background: #ddf; }
     .catlinks { background: #f8f9fa; }
+    .mw-parser-output .hatnote { margin: 0.8em 0; background: #eee !important; color: #202122; padding: 0 0.5em; font-size: 0.8em; }
     </style>
     <div class="hatnote">主条目：<a href="#source">成都平原</a></div>
     <div class="dablink">关于其他用法，请见<a href="#source">成都 (消歧义)</a>。</div>
     <table id="maintenance" class="metadata ambox ambox-content"><tbody><tr><td><span role="img" aria-label="需要来源">⚠</span></td><td>本条目需要更多<a href="#source">可靠来源</a>。</td></tr></tbody></table>
     <table id="warning" class="tmbox"><tbody><tr><td>争议内容提示</td></tr></tbody></table>
+    <table id="style-notice" class="ambox ambox-style"><tbody><tr><td>格式需要改善</td></tr></tbody></table>
     <p>参考内容<sup class="reference" id="cite_ref-test"><a href="#cite_note-test">[1]</a></sup></p>
     <div class="reflist"><ol class="references"><li id="cite_note-test"><span class="mw-cite-backlink"><a href="#cite_ref-test">↑</a></span>来源说明</li></ol></div>
     <div id="nested-navigation" class="navbox"><table class="navbox-inner mw-collapsible"><tbody>
@@ -256,11 +261,17 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
   const originalMarkup = await article.innerHTML();
   for (const [theme, background] of [["dark", "rgb(22, 23, 27)"], ["light", "rgb(245, 245, 247)"]] as const) {
     if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
-    await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "10px");
+    await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "4px");
+    await expect(page.locator("#maintenance")).toHaveCSS("border-collapse", "separate");
+    await expect(page.locator("#maintenance td").last()).toHaveCSS("padding", "10px 12px");
     await expect(page.locator("#maintenance")).toHaveCSS("border-left-color", "rgb(242, 133, 0)");
     await expect(page.locator("#warning")).toHaveCSS("border-left-color", "rgb(179, 36, 36)");
+    await expect(page.locator("#style-notice")).toHaveCSS("border-left-color", "rgb(255, 204, 51)");
     await expect(page.getByRole("img", { name: "需要来源" })).toBeVisible();
     for (const selector of ["#maintenance", "#warning", ".catlinks"]) await expect(page.locator(selector)).toHaveCSS("background-color", background);
+    await expect(page.locator(".hatnote")).toHaveCSS("background-color", background);
+    await expect(page.locator(".hatnote")).toHaveCSS("padding", "12px 16px");
+    await expect(page.locator(".hatnote")).toHaveCSS("border-radius", "8px");
     await page.locator(".reference a").click();
     await expect(page).toHaveURL(/#cite_note-test$/);
     await page.locator(".mw-cite-backlink a").click();
@@ -277,5 +288,7 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
   await showOriginal(page);
   await expect(page.locator("#maintenance")).toHaveCSS("background-color", "rgb(251, 251, 251)");
   await expect(page.locator("#maintenance")).toHaveCSS("border-left-color", "rgb(242, 133, 0)");
+  await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "10px");
+  await expect(page.locator(".hatnote")).toHaveCSS("background-color", "rgb(238, 238, 238)");
   await expect(page.locator(".catlinks")).toHaveCSS("background-color", "rgb(248, 249, 250)");
 });
