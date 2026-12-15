@@ -190,3 +190,53 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
   await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(legacy.locator(".thumbinner")).toHaveCSS("width", "440px");
 });
+
+test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原版", async ({ page }) => {
+  const auxiliaries = `<style>
+    .ambox { border: 1px solid #a2a9b1; border-left: 10px solid #36c; background: #fbfbfb; }
+    .ambox-content { border-left-color: #f28500; }
+    .tmbox { border: 1px solid #a2a9b1; border-left: 10px solid #b32424; background: #f8f9fa; }
+    .navbox-inner, .navbox-subgroup { width: 100%; border-spacing: 0; }
+    .navbox-title { background: #ccf; }
+    .navbox-group { background: #ddf; }
+    .catlinks { background: #f8f9fa; }
+    </style>
+    <div class="hatnote">主条目：<a href="#source">成都平原</a></div>
+    <div class="dablink">关于其他用法，请见<a href="#source">成都 (消歧义)</a>。</div>
+    <table id="maintenance" class="metadata ambox ambox-content"><tbody><tr><td><span role="img" aria-label="需要来源">⚠</span></td><td>本条目需要更多<a href="#source">可靠来源</a>。</td></tr></tbody></table>
+    <table id="warning" class="tmbox"><tbody><tr><td>争议内容提示</td></tr></tbody></table>
+    <p>参考内容<sup class="reference" id="cite_ref-test"><a href="#cite_note-test">[1]</a></sup></p>
+    <div class="reflist"><ol class="references"><li id="cite_note-test"><span class="mw-cite-backlink"><a href="#cite_ref-test">↑</a></span>来源说明</li></ol></div>
+    <div id="nested-navigation" class="navbox"><table class="navbox-inner mw-collapsible"><tbody>
+      <tr><th class="navbox-title"><button aria-expanded="false" onclick="this.setAttribute('aria-expanded',this.getAttribute('aria-expanded')==='false'?'true':'false');document.getElementById('nav-details').hidden=!document.getElementById('nav-details').hidden">展开相关条目</button></th></tr>
+      <tr id="nav-details" hidden><td class="navbox-list"><table class="navbox-subgroup"><tbody><tr><th class="navbox-group">城市</th><td class="navbox-list"><a href="#source">重庆</a></td></tr></tbody></table></td></tr>
+    </tbody></table></div>
+    <div class="catlinks"><a href="#source">分类</a>：<a href="#source">四川城市</a></div>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${auxiliaries}<h2 id="history">`));
+  const article = page.locator(".mw-parser-output");
+  const originalMarkup = await article.innerHTML();
+  for (const [theme, background] of [["dark", "rgb(22, 23, 27)"], ["light", "rgb(245, 245, 247)"]] as const) {
+    if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+    await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "10px");
+    await expect(page.locator("#maintenance")).toHaveCSS("border-left-color", "rgb(242, 133, 0)");
+    await expect(page.locator("#warning")).toHaveCSS("border-left-color", "rgb(179, 36, 36)");
+    await expect(page.getByRole("img", { name: "需要来源" })).toBeVisible();
+    for (const selector of ["#maintenance", "#warning", ".catlinks"]) await expect(page.locator(selector)).toHaveCSS("background-color", background);
+    await page.locator(".reference a").click();
+    await expect(page).toHaveURL(/#cite_note-test$/);
+    await page.locator(".mw-cite-backlink a").click();
+    await expect(page).toHaveURL(/#cite_ref-test$/);
+    const expand = page.getByRole("button", { name: "展开相关条目" });
+    await expand.click();
+    await expect(page.locator("#nav-details")).toBeVisible();
+    await expect(page.locator(".navbox-subgroup")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await page.locator("#nav-details a").click();
+    await expect(page).toHaveURL(/#source$/);
+    await expand.click();
+  }
+  await expect(article).toHaveJSProperty("innerHTML", originalMarkup);
+  await showOriginal(page);
+  await expect(page.locator("#maintenance")).toHaveCSS("background-color", "rgb(251, 251, 251)");
+  await expect(page.locator("#maintenance")).toHaveCSS("border-left-color", "rgb(242, 133, 0)");
+  await expect(page.locator(".catlinks")).toHaveCSS("background-color", "rgb(248, 249, 250)");
+});

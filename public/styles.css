@@ -657,14 +657,19 @@ body.wm-active :is(.hatnote, .dablink) {
   font-size: 13px;
 }
 body.wm-active #mw-content-text :is(.infobox, .wikitable, .navbox, .vertical-navbox, .metadata, .ambox, .tmbox, .thumbinner, figure[typeof~="mw:File/Thumb"]) {
-  border: 1px solid var(--wm-border);
   border-radius: 8px;
   background: var(--wm-surface);
   color: var(--wm-text);
   box-shadow: none;
 }
+body.wm-active #mw-content-text :is(.infobox, .wikitable, .navbox, .vertical-navbox, .metadata, .thumbinner, figure[typeof~="mw:File/Thumb"]):not(.ambox, .tmbox) {
+  border: 1px solid var(--wm-border);
+}
 body.wm-active #mw-content-text :is(.ambox, .tmbox) {
   margin: 0 auto 12px;
+  border-top: 1px solid var(--wm-border);
+  border-right: 1px solid var(--wm-border);
+  border-bottom: 1px solid var(--wm-border);
 }
 body.wm-active #mw-content-text .infobox {
   width: 280px;
