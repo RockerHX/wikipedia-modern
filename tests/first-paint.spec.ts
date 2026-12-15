@@ -167,31 +167,40 @@ test("从前进后退缓存恢复时移除离开前的加载层", async () => {
   }
 });
 
-test("首页初始化时不显示词条骨架，准备完成后使用首页界面", async ({ page }) => {
+for (const home of [
+  { url: "https://en.wikipedia.org/wiki/Main_Page", classes: "ns-0 page-Main_Page", language: "en" },
+  { url: "https://zh.wikipedia.org/wiki/Wikipedia:首页", classes: "ns-4 page-Main_Page", language: "zh-CN" },
+]) {
+test(`${home.language} 首页加载时显示专用骨架并遮住原站白色页面`, async ({ page }) => {
   const content = readFileSync("dist/content.js", "utf8");
   const styles = readFileSync("dist/styles.css", "utf8");
   let resumeParser: () => void = () => {};
   const parserPaused = new Promise<void>((resolve) => { resumeParser = resolve; });
-  await page.route("https://en.wikipedia.org/parser-pause.js", async (route) => {
+  const pauseUrl = new URL("/parser-pause.js", home.url).href;
+  await page.route(pauseUrl, async (route) => {
     await parserPaused;
     await route.fulfill({ body: "", contentType: "text/javascript" });
   });
-  await page.route("https://en.wikipedia.org/wiki/Main_Page", (route) => route.fulfill({
+  await page.route(home.url, (route) => route.fulfill({
     contentType: "text/html",
-    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${styles}</style>
+    body: `<!doctype html><html lang="${home.language}"><head><meta charset="utf-8"><style>html, body { background: white; }</style><style>${styles}</style>
       <script>Object.defineProperty(window, "chrome", { value: { storage: { local: { get: async () => ({}), set: async () => {} } } } });</script>
-      <script>${content}</script></head><body class="action-view skin-vector skin-vector-2022 ns-0 page-Main_Page">
+      <script>${content}</script></head><body class="action-view skin-vector skin-vector-2022 ${home.classes}">
       <main id="content"><h1 id="firstHeading">Main Page</h1><div id="mw-content-text"><div id="mp-topbanner">Welcome to Wikipedia</div>
       <p>Original home page content.</p></div></main><script src="/parser-pause.js"></script></body></html>`,
   }));
 
   try {
-    const pauseRequest = page.waitForRequest("https://en.wikipedia.org/parser-pause.js");
-    await page.goto("https://en.wikipedia.org/wiki/Main_Page", { waitUntil: "commit" });
+    const pauseRequest = page.waitForRequest(pauseUrl);
+    await page.goto(home.url, { waitUntil: "commit" });
     await pauseRequest;
-    await expect(page.locator("body")).toHaveCSS("visibility", "visible");
-    await expect(page.locator("body")).toContainText("Original home page content.");
-    await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
+    await expect(page.locator("body")).toHaveCSS("visibility", "hidden");
+    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(16, 17, 20)");
+    await expect(page.locator(".wm-loading-home")).toBeVisible();
+    await expect(page.locator(".wm-loading-home-card")).toHaveCount(2);
+    await expect(page.locator(".wm-loading-sidebar, .wm-skeleton-infobox")).toHaveCount(0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.locator(".wm-loading-home").evaluate(el => el.scrollWidth <= innerWidth)).toBe(true);
   } finally {
     resumeParser();
   }
@@ -203,7 +212,9 @@ test("首页初始化时不显示词条骨架，准备完成后使用首页界�
   await expect(page.locator(".wm-sidebar")).toHaveCount(0);
   await expect(page.locator(".wm-breadcrumb")).toHaveCount(0);
   await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
+  await expect(page.locator("body")).toHaveCSS("visibility", "visible");
 });
+}
 
 test("编辑页保持原样并解除初始化状态", async ({ page }) => {
   const fixture = "<!doctype html><html lang=\"en\"><body class=\"ns-0 action-edit skin-vector\"><main id=\"content\"><h1 id=\"firstHeading\">Editing Test</h1><div id=\"mw-content-text\"><p>Original edit page</p></div></main></body></html>";
@@ -223,8 +234,10 @@ test("编辑页保持原样并解除初始化状态", async ({ page }) => {
   await expect(page.locator("#mw-content-text")).toContainText("Original edit page");
 });
 
-test("初始化异常时会解除首帧遮罩", async ({ page }) => {
-  await page.route("https://en.wikipedia.org/**", (route) => route.fulfill({ body: fixture, contentType: "text/html" }));
+for (const mainpage of [false, true]) {
+test(`${mainpage ? "首页" : "词条"}初始化异常时会解除首帧遮罩`, async ({ page }) => {
+  const html = mainpage ? fixture.replace("ns-0 action-view", "ns-0 page-Main_Page action-view") : fixture;
+  await page.route("https://en.wikipedia.org/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
   await page.addInitScript(() => Object.defineProperty(window, "chrome", {
     configurable: true,
     value: { storage: { local: {
@@ -241,3 +254,4 @@ test("初始化异常时会解除首帧遮罩", async ({ page }) => {
   await expect(page.locator(".wm-header")).toHaveCount(0);
   await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
 });
+}

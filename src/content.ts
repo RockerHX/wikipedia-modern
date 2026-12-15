@@ -22,10 +22,12 @@ type PageElements = {
 };
 
 const articleSelector = ".ns-0.action-view.skin-vector:not(.mw-mainpage):not(.page-Main_Page)";
+const supportsMainPage = /^(en|zh)\.wikipedia\.org$/.test(window.location.hostname);
+if (supportsMainPage) document.documentElement.dataset.wmHomeSupported = "true";
 
 const pageKindForBody = (body: HTMLElement | null): PageKind | null => {
   if (body?.matches(".action-view.skin-vector:is(.mw-mainpage, .page-Main_Page)")) {
-    return /^(en|zh)\.wikipedia\.org$/.test(window.location.hostname) ? "mainpage" : null;
+    return supportsMainPage ? "mainpage" : null;
   }
   if (body?.matches(articleSelector)) return "article";
   return null;
@@ -36,7 +38,7 @@ const shouldClaimFirstPaintPath = (path: string): boolean =>
 
 const shouldClaimFirstPaint = (): boolean => shouldClaimFirstPaintPath(window.location.pathname);
 
-const createLoadingScreen = (): HTMLElement => {
+const createLoadingScreen = (kind: PageKind = "article"): HTMLElement => {
   const screen = document.createElement("div");
   screen.className = "wm-loading-screen";
   screen.setAttribute("aria-hidden", "true");
@@ -64,6 +66,32 @@ const createLoadingScreen = (): HTMLElement => {
     original.className = "wm-loading-original";
     original.textContent = messagesForLanguage(document.documentElement.lang, "auto").original;
     header.append(original);
+  }
+
+  if (kind === "mainpage") {
+    screen.classList.add("wm-loading-home");
+    const content = document.createElement("div");
+    content.className = "wm-loading-home-content";
+    const banner = document.createElement("div");
+    banner.className = "wm-loading-home-banner";
+    const columns = document.createElement("div");
+    columns.className = "wm-loading-home-columns";
+    [banner, ...[0, 1].map(() => {
+      const card = document.createElement("div");
+      card.className = "wm-loading-home-card";
+      columns.append(card);
+      return card;
+    })].forEach((block) => {
+      [40, 92, 85, 96, 70].forEach((width, index) => {
+        const line = document.createElement("span");
+        line.className = index === 0 ? "wm-skeleton-line is-heading" : "wm-skeleton-line";
+        line.style.width = `${width}%`;
+        block.append(line);
+      });
+    });
+    content.append(banner, columns);
+    screen.append(progress, header, content);
+    return screen;
   }
 
   const sidebar = document.createElement("div");
@@ -115,7 +143,7 @@ const createLoadingScreen = (): HTMLElement => {
   return screen;
 };
 
-const loadingScreen = shouldClaimFirstPaint() ? createLoadingScreen() : null;
+const loadingScreen = shouldClaimFirstPaint() ? document.createElement("div") : null;
 let loadingScreenObserver: MutationObserver | null = null;
 
 const attachLoadingScreen = (): void => {
@@ -131,13 +159,20 @@ const attachLoadingScreen = (): void => {
 
   loadingScreenObserver?.disconnect();
   loadingScreenObserver = null;
-  if (pageKindForBody(body) === "article") document.documentElement.append(loadingScreen);
+  const kind = pageKindForBody(body);
+  if (kind) {
+    const screen = createLoadingScreen(kind);
+    loadingScreen.className = screen.className;
+    loadingScreen.append(...screen.childNodes);
+    document.documentElement.append(loadingScreen);
+  }
 };
 
 const showNavigationLoading = (): void => {
-  if (pageKindForBody(document.body) !== "article") return;
+  const kind = pageKindForBody(document.body);
+  if (!kind) return;
   if (document.querySelector(".wm-loading-screen:not(.is-ready)")) return;
-  document.documentElement.append(createLoadingScreen());
+  document.documentElement.append(createLoadingScreen(kind));
 };
 
 const releaseRestoredPage = (event: PageTransitionEvent): void => {

@@ -9,14 +9,14 @@
 
 ### Fixed
 
-- Keep main-page content visible while initializing, without the article skeleton, article breadcrumb, or contents sidebar.
+- Show a main-page skeleton with a welcome banner and content cards while initializing, preventing the original white layout from flashing. Main pages do not create an article breadcrumb or contents sidebar.
 - Leave unsupported main pages, editing pages, discussion pages, and other skins in their original layout.
 
 ### 中文
 
 - 新增英文和中文 Wikipedia 桌面 Vector 首页适配，统一内容卡片与深浅主题，窄窗口下栏目纵向排列。
 - 首页支持搜索、主题记忆和切回原版；保留 Wikipedia 原有文字、链接、图片与交互。
-- 首页初始化期间保持原站内容可见，不再显示词条骨架屏、词条面包屑或文章目录。
+- 首页初始化时显示欢迎区域和内容卡片的专用骨架，避免原站白色布局闪现；首页不生成词条面包屑或文章目录。
 - 其他语言首页、编辑页、讨论页和其他皮肤保持原有布局。
 
 ## [1.0.0] - 2026-12-09
