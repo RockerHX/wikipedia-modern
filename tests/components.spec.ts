@@ -358,10 +358,10 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
 test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原版", async ({ page }) => {
   const auxiliaries = `<style>
     .ambox { border: 1px solid #a2a9b1; border-left: 10px solid #36c; background: #fbfbfb; }
-    .ambox-content { border-left-color: #f28500; }
-    .ambox-style { border-left-color: #fc3; }
-    html.skin-theme-clientpref-night .ambox { background: transparent !important; border-left-color: #54595d; }
-    html.skin-theme-clientpref-night :is(.ambox-content, .ambox-style) { border-left-color: #54595d; }
+    .ambox-content { border-inline-start-color: #f28500; }
+    .ambox-style { border-inline-start-color: #fc3; }
+    html.skin-theme-clientpref-night .ambox { background: transparent !important; border-inline-start-color: #54595d; }
+    html.skin-theme-clientpref-night :is(.ambox-content, .ambox-style) { border-inline-start-color: #54595d; }
     .tmbox { border: 1px solid #a2a9b1; border-left: 10px solid #b32424; background: #f8f9fa; }
     .navbox-inner, .navbox-subgroup { width: 100%; border-spacing: 0; }
     .navbox-title { background: #ccf; }
