@@ -40,6 +40,8 @@ Vite 最终把这些模块合成一个 `dist/content.js`，同时复制 `public/
 
 使用 Node.js 22、pnpm 12.23.0，浏览器测试需要安装 Google Chrome。
 
+自动化浏览器基线为桌面版 Google Chrome 的当前安装版本，Playwright 通过 `channel: "chrome"` 使用它。CI 在 Ubuntu 上安装 Chrome 后运行完整测试套件。Edge 可用于手动兼容性检查，但目前不属于自动化覆盖范围；Safari、Firefox 和移动版 Wikipedia 也未列为支持基线。
+
 ```sh
 pnpm install --frozen-lockfile
 pnpm build --mode development
@@ -51,6 +53,8 @@ pnpm build
 在 `chrome://extensions` 加载 `dist`。修改源码后重新构建、重新加载扩展并刷新页面；要使用开发工具，最后一次构建应带 `--mode development`。
 
 提交扩展改动前运行上述验证命令。浏览器测试使用本地夹具并模拟 `chrome.storage`，覆盖导航、主题持久化、原版恢复、内容检查以及宽窄布局；它们不验证 Chrome 安装流程。布局改动还需查看真实页面的原版/新版截图。
+
+验证安装流程时，先运行 `pnpm build --mode development`，再在 Chrome 打开 `chrome://extensions`，启用开发者模式并加载项目的 `dist` 目录。访问一个 Vector 桌面版 Wikipedia 词条，检查新版布局、目录跳转和主题切换，再使用页面工具切回原版并确认正文恢复。需要验证发布包时改用 `pnpm build` 重新构建，然后加载同一目录；正式构建不应出现开发工具条或检查器。
 涉及首帧、加载状态或 content script 时机的改动，额外运行首帧测试，并在真实刷新页面时确认没有原始白色布局闪现。
 
 ## 提交约定
