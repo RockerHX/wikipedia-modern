@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.1] - 2026-12-16
+
+### Fixed
+
+- Restore compact city infobox spacing and square image edges while keeping image groups aligned with the reading theme.
+- Theme inactive consulate rows so their text stays readable in dark and light modes, while preserving their state and original-view colors.
+- Refine article notice hierarchy and vertically align the notice icon with multiline text.
+
+### 中文
+
+- 恢复城市信息框紧凑的表格间距和图片直角边缘，使组合图片与阅读主题保持一致。
+- 让已闭馆等领事机构状态行适配深浅主题并保持文字可读，同时保留状态标记和原版配色。
+- 调整条目提示的视觉层级，并使图标与多行文字垂直居中。
+
 ## [1.2.0] - 2026-12-15
 
 ### Fixed
