@@ -219,6 +219,46 @@ test("传统四列表的表头与内容对齐，夜间名称不受原站白底�
   await expect(target.locator("th").first()).toHaveCSS("text-align", "center");
 });
 
+test("领事机构的银灰状态行适配主题并保留原版状态标记", async ({ page }) => {
+  const table = `<style>
+    [bgcolor] { color:#333; }
+    html.skin-theme-clientpref-night body.ns-0 .mw-parser-output table[style*="background"] a:not(.mw-selflink) { color:#202122; }
+  </style><table id="consulates" border="1" style="background:#fff;border-collapse:collapse"><tbody>
+    <tr><th>领事机构</th><th>开馆日期</th><th>领区</th><th>办公处</th><th>备注</th></tr>
+    <tr><td><a href="#source">阿根廷共和国</a>驻成都总领事馆</td><td>待开馆</td><td>四川、重庆</td><td></td><td>达成协议</td></tr>
+    <tr bgcolor="silver"><td><a href="#source">斯里兰卡</a>驻成都领事馆</td><td>2009年12月15日</td><td>四川、重庆</td><td style="min-width:400px">青羊区顺城大街308号冠城广场25楼D座</td><td>暂闭馆<sup class="reference"><a href="#source">[j]</a></sup></td></tr>
+    <tr bgcolor="silver"><td><a href="#source">美国</a>驻成都总领事馆</td><td>1985年10月16日</td><td>四川、重庆</td><td>武侯区领事馆路4号</td><td>已闭馆</td></tr>
+    <tr class="notheme" bgcolor="silver"><td colspan="5">保留原始配色</td></tr>
+    <tr bgcolor="yellow"><td colspan="5">其他状态颜色</td></tr>
+  </tbody></table>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${table}<h2 id="history">`));
+  const target = page.locator("#consulates");
+  const markup = await target.evaluate(element => element.outerHTML);
+  const inactive = target.locator('tr[bgcolor="silver"]:not(.notheme)');
+  for (const [theme, background, text, link] of [
+    ["dark", "rgb(32, 33, 39)", "rgb(197, 198, 206)", "rgb(163, 171, 255)"],
+    ["light", "rgb(236, 236, 241)", "rgb(72, 73, 81)", "rgb(81, 91, 196)"],
+  ] as const) {
+    if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+    for (const row of await inactive.all()) {
+      await expect(row).toHaveCSS("background-color", background);
+      for (const cell of await row.locator("td").all()) await expect(cell).toHaveCSS("color", text);
+      for (const anchor of await row.locator("a").all()) await expect(anchor).toHaveCSS("color", link);
+    }
+    await expect(target.locator(".notheme")).toHaveCSS("background-color", "rgb(192, 192, 192)");
+    await expect(target.locator('[bgcolor="yellow"]')).toHaveCSS("background-color", "rgb(255, 255, 0)");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await target.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(target).toHaveJSProperty("outerHTML", markup);
+  await showOriginal(page);
+  for (const row of await inactive.all()) {
+    await expect(row).toHaveCSS("background-color", "rgb(192, 192, 192)");
+    await expect(row.locator("td").first()).toHaveCSS("color", "rgb(51, 51, 51)");
+  }
+});
+
 test("真实结构的图片容器保留排列和链接，在窄屏内收缩并恢复原版", async ({ page }) => {
   const image = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='440' height='220'/%3E";
   const img = (label: string, width: number): string => `<a href="#source"><img class="mw-file-element" width="${width}" height="${width / 2}" src="${image}" alt="${label}"></a>`;
