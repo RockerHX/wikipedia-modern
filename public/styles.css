@@ -765,7 +765,7 @@ body.wm-active #mw-content-text .infobox {
   font-size: 13px;
   line-height: 1.65;
 }
-body.wm-active #mw-content-text .infobox :is(td, th) { padding: 5px 4px; }
+body.wm-active #mw-content-text .infobox :is(td, th):not(.ib-settlement > tbody > tr > *) { padding: 5px 4px; }
 body.wm-active #mw-content-text .infobox :is(.infobox-title, .infobox-above) {
   color: var(--wm-heading);
   font-size: 19px;
@@ -782,9 +782,20 @@ body.wm-active:not(.wm-mainpage) #mw-content-text .infobox {
   background: var(--wm-surface) !important;
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox-title, .infobox-above, .infobox-header, .infobox-subheader) {
-  padding: 8px;
   background: var(--wm-hover) !important;
   color: var(--wm-heading) !important;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox-title, .infobox-above, .infobox-header, .infobox-subheader):not(.ib-settlement > tbody > tr > *) {
+  padding: 8px;
+}
+/* Settlement infoboxes keep Wikipedia's compact table and image spacing. */
+body.wm-active:not(.wm-mainpage) #mw-content-text .infobox.ib-settlement {
+  width: 324px;
+  padding: 0;
+  border-radius: 0;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement > tbody > tr > .infobox-above {
+  background: transparent !important;
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .infobox :is(.infobox, .infobox-subbox) {
   float: none !important;
@@ -922,6 +933,20 @@ body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti .thumbimage {
 body.wm-active:not(.wm-mainpage) #mw-content-text .tmulti :is(.thumbimage, .tsingle) img {
   display: block;
   border-radius: 6px;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement :is(img, .thumbinner, .thumbimage),
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement .tmulti :is(.thumbimage, .tsingle) img {
+  border-radius: 0;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement .tmulti .thumbinner {
+  border: 0 !important;
+  background: transparent;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement .tmulti .trow + .trow {
+  margin-top: 0;
+}
+body.wm-active:not(.wm-mainpage) #mw-content-text .ib-settlement .tmulti .thumbimage {
+  border: 1px solid var(--wm-border) !important;
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .gallery.mw-gallery-packed .thumb {
   border: 1px solid var(--wm-border);
@@ -1124,6 +1149,7 @@ body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   body.wm-active .wm-brand::before { margin: 0; font-size: 16px; }
   body.wm-active .wm-original-button { padding: 0 6px; font-size: 11px; }
   body.wm-active #mw-content-text .infobox { float: none !important; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
+  body.wm-active:not(.wm-mainpage) #mw-content-text .infobox.ib-settlement { width: 100%; }
   body.wm-active:not(.wm-mainpage) #mw-content-text :is(figure[typeof~="mw:File/Thumb"], .thumb:is(.tleft, .tright)) {
     float: none;
     margin: 0 0 20px;

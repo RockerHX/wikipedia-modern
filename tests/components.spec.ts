@@ -86,6 +86,63 @@ test("城市信息框和嵌套子表跟随主题，保留状态色、折叠与�
   await expect(nested).toHaveAttribute("style", "width:22em;font-size:small;line-height:1.5em");
 });
 
+test("城市信息框保留原版方形图片与紧密拼图间距", async ({ page }) => {
+  const picture = (index: number, width: number, height: number): string => `<div class="tsingle" style="width:${width + 2}px;max-width:${width + 2}px"><div class="thumbimage" style="height:${height}px;overflow:hidden"><a href="#source"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}'/%3E" width="${width}" height="${height}" alt="风光${index}"></a></div></div>`;
+  const gallery = `<style>
+    .ib-settlement { width:22em; padding:0.2em; }
+    .ib-settlement > tbody > tr > :is(th,td) { padding:0.4em 0.6em; }
+    .ib-settlement .infobox-above { padding:0.4em 0.6em; text-align:center; }
+    .ib-settlement .infobox-full-data { text-align:center; }
+    .ib-settlement .thumbinner { margin:auto; padding:3px; background:#f8f9fa; }
+    .tmulti .thumbinner { display:flex; flex-direction:column; }
+    .tmulti .trow { display:flex; flex-wrap:wrap; width:100%; box-sizing:border-box; }
+    .tmulti .tsingle { margin:1px; }
+    .tmulti .thumbimage { border:1px solid #c8ccd1; }
+    @media (max-width:720px) { .tmulti .thumbinner { width:100%!important; box-sizing:border-box; max-width:none!important; align-items:center; } .tmulti .trow { justify-content:center; } }
+  </style><tr><td colspan="2" class="infobox-full-data">
+    <div class="thumb tmulti tnone center"><div class="thumbinner" style="width:292px;max-width:292px;border:none">
+      <div class="trow">${picture(1, 288, 162)}</div>
+      <div class="trow">${picture(2, 142, 94)}${picture(3, 142, 94)}</div>
+      <div class="trow">${picture(4, 142, 94)}${picture(5, 142, 94)}</div>
+      <div class="trow">${picture(6, 288, 192)}</div>
+    </div></div><div class="ib-settlement-caption">成都市风光</div>
+  </td></tr>`;
+  await openComponents(page, fixture.replace('  <tr><th class="infobox-label">人口</th>', `${gallery}<tr><th class="infobox-label">人口</th>`));
+  const outer = page.locator(".ib-settlement");
+  const markup = await outer.innerHTML();
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 1000 });
+    for (const theme of ["dark", "light"]) {
+      if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+      await expect(outer).toHaveCSS("border-radius", "0px");
+      await expect(outer.locator(".infobox-above").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      for (const img of await outer.locator(".tmulti img").all()) await expect(img).toHaveCSS("border-radius", "0px");
+      const geometry = await outer.evaluate(table => {
+        const rows = [...table.querySelectorAll(".tmulti .trow")].map(row => [...row.querySelectorAll("img")].map(img => img.getBoundingClientRect()));
+        const first = rows[0]![0]!;
+        const pair = rows[1]!;
+        const last = rows[3]![0]!;
+        return {
+          counts: rows.map(row => row.length),
+          columnGap: pair[1]!.left - pair[0]!.right,
+          rowGap: pair[0]!.top - first.bottom,
+          pairedTopDifference: Math.abs(pair[0]!.top - pair[1]!.top),
+          imageGroupHeight: last.bottom - first.top,
+          contained: rows.flat().every(rect => rect.left >= table.getBoundingClientRect().left && rect.right <= table.getBoundingClientRect().right),
+        };
+      });
+      expect(geometry).toMatchObject({ counts: [1, 2, 2, 1], columnGap: 4, rowGap: 4, pairedTopDifference: 0, contained: true });
+      expect(geometry.imageGroupHeight).toBeCloseTo(554, 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+  }
+  await expect(outer).toHaveJSProperty("innerHTML", markup);
+  await outer.getByRole("link", { name: "风光1" }).click();
+  await expect(page).toHaveURL(/#source$/);
+  await showOriginal(page);
+  await expect(outer.locator(".thumbimage").first()).toHaveCSS("border-color", "rgb(200, 204, 209)");
+});
+
 test("手写数据表跟随主题并局部滚动，保留布局表、状态色和原始属性", async ({ page }) => {
   const tables = `<table id="parks" border="1" cellpadding="2" style="margin:0 0 1em 1em;background:#fff;border:1px #aaa solid;border-collapse:collapse;font-size:90%">
     <tbody><tr><th style="width:200px;background:#f9f9f9">名称</th><th style="background:#f9f9f9">级别</th></tr>
