@@ -73,7 +73,7 @@ for (const home of homePages) {
     await expect(original).toHaveText(home.originalLabel);
     await expect(page.locator("#mw-content-text")).toContainText(home.name === "英语首页" ? "Welcome to Wikipedia" : "维基百科");
     const surface = page.locator(home.name === "英语首页" ? "#mp-left" : "#mp-2012-column-left > div");
-    await expect(surface).toHaveCSS("background-color", "rgb(22, 23, 27)");
+    await expect(surface).toHaveCSS("background-color", "rgb(28, 31, 36)");
 
     if (development) {
       const text = await page.locator("#mw-content-text").textContent();
@@ -88,7 +88,7 @@ for (const home of homePages) {
 
     await page.getByRole("button", { name: development ? "Toggle color theme" : home.themeLabel }).click();
     await expect(body).toHaveAttribute("data-wm-theme", "light");
-    await expect(surface).toHaveCSS("background-color", "rgb(245, 245, 247)");
+    await expect(surface).toHaveCSS("background-color", "rgb(255, 255, 255)");
     const originalContent = await page.locator("#mw-content-text").textContent();
     await original.click();
     await expect(body).not.toHaveClass(/wm-active/);
@@ -116,7 +116,7 @@ for (const home of homePages) {
 
 test("参与与提示使用独立卡片，边框和图文间距随主题保持一致", async ({ page }) => {
   await openHomePage(page, homePages[1].url, chineseHome);
-  for (const color of ["rgb(43, 44, 51)", "rgb(227, 227, 233)"]) {
+  for (const color of ["rgb(52, 58, 67)", "rgb(220, 226, 233)"]) {
     for (const id of ["b", "c"]) {
       const card = page.locator(`#mp-2012-column-right-block-${id}`);
       await expect(card).toHaveCSS("border-top-color", color);

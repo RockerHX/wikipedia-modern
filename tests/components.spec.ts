@@ -55,10 +55,10 @@ test("城市信息框和嵌套子表跟随主题，保留状态色、折叠与�
   const nested = page.locator(".infobox .infobox");
   const subbox = page.locator(".infobox-subbox");
   const originalMarkup = await outer.innerHTML();
-  await expect(outer).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(outer).toHaveCSS("background-color", "rgb(28, 31, 36)");
   await expect(outer).toHaveCSS("border-collapse", "separate");
-  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(32, 33, 39)");
-  await expect(page.getByText("市象征", { exact: true })).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(37, 42, 49)");
+  await expect(page.getByText("市象征", { exact: true })).toHaveCSS("background-color", "rgb(37, 42, 49)");
   for (const table of [nested, subbox]) {
     await expect(table).toHaveCSS("float", "none");
     await expect(table).toHaveCSS("margin-left", "0px");
@@ -72,8 +72,8 @@ test("城市信息框和嵌套子表跟随主题，保留状态色、折叠与�
   await expand.click();
   await expect(page.locator("#pronunciation")).toBeHidden();
   await page.locator(".wm-theme-button").click();
-  await expect(outer).toHaveCSS("background-color", "rgb(245, 245, 247)");
-  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(outer).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(page.locator(".infobox-subheader").first()).toHaveCSS("background-color", "rgb(237, 241, 245)");
   await expect(page.locator(".notheme")).toHaveCSS("background-color", "rgb(0, 196, 0)");
   await expect(outer).toHaveJSProperty("innerHTML", originalMarkup);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -154,8 +154,8 @@ test("手写数据表跟随主题并局部滚动，保留布局表、状态色�
   await openComponents(page, fixture.replace('<h2 id="history">', `${tables}<h2 id="history">`));
   const parks = page.locator("#parks");
   const originalMarkup = await parks.evaluate((el) => el.outerHTML);
-  await expect(parks).toHaveCSS("background-color", "rgb(22, 23, 27)");
-  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(32, 33, 39)");
+  await expect(parks).toHaveCSS("background-color", "rgb(28, 31, 36)");
+  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(37, 42, 49)");
   await expect(page.locator("#media")).toHaveCSS("display", "block");
   await expect(page.locator("#layout")).toHaveCSS("display", "table");
   await expect(page.locator("#excluded")).toHaveCSS("display", "table");
@@ -172,8 +172,8 @@ test("手写数据表跟随主题并局部滚动，保留布局表、状态色�
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator(".wm-theme-button").click();
-  await expect(parks).toHaveCSS("background-color", "rgb(245, 245, 247)");
-  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(236, 236, 241)");
+  await expect(parks).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(parks.locator("th").first()).toHaveCSS("background-color", "rgb(237, 241, 245)");
   await expect(parks).toHaveJSProperty("outerHTML", originalMarkup);
   await showOriginal(page);
   await expect(parks).toHaveCSS("display", "table");
@@ -193,7 +193,7 @@ test("传统四列表的表头与内容对齐，夜间名称不受原站白底�
   await openComponents(page, fixture.replace('<h2 id="history">', `${table}<h2 id="history">`));
   const target = page.locator("#four-columns");
   const markup = await target.evaluate(element => element.outerHTML);
-  for (const [theme, normal, missing] of [["dark", "rgb(163, 171, 255)", "rgb(207, 122, 122)"], ["light", "rgb(81, 91, 196)", "rgb(207, 122, 122)"]] as const) {
+  for (const [theme, normal, missing] of [["dark", "rgb(134, 183, 242)", "rgb(207, 122, 122)"], ["light", "rgb(40, 94, 170)", "rgb(207, 122, 122)"]] as const) {
     if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
     await expect(target.locator("a.new")).toHaveCSS("color", missing);
     await expect(target.getByRole("link", { name: "白水河自然保护区" })).toHaveCSS("color", normal);
@@ -236,8 +236,8 @@ test("领事机构的银灰状态行适配主题并保留原版状态标记", as
   const markup = await target.evaluate(element => element.outerHTML);
   const inactive = target.locator('tr[bgcolor="silver"]:not(.notheme)');
   for (const [theme, background, text, link] of [
-    ["dark", "rgb(32, 33, 39)", "rgb(197, 198, 206)", "rgb(163, 171, 255)"],
-    ["light", "rgb(236, 236, 241)", "rgb(72, 73, 81)", "rgb(81, 91, 196)"],
+    ["dark", "rgb(37, 42, 49)", "rgb(200, 205, 213)", "rgb(134, 183, 242)"],
+    ["light", "rgb(237, 241, 245)", "rgb(63, 70, 80)", "rgb(40, 94, 170)"],
   ] as const) {
     if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
     for (const row of await inactive.all()) {
@@ -256,6 +256,34 @@ test("领事机构的银灰状态行适配主题并保留原版状态标记", as
   for (const row of await inactive.all()) {
     await expect(row).toHaveCSS("background-color", "rgb(192, 192, 192)");
     await expect(row.locator("td").first()).toHaveCSS("color", "rgb(51, 51, 51)");
+  }
+});
+
+test("传统强调色在所有条目表格中适配日夜主题并保留原色标记", async ({ page }) => {
+  const table = `<table class="wikitable" id="techniques"><tbody>
+    <tr style="background:#FFEBCD"><td>普通强调</td></tr>
+    <tr style="background:#FFFF99"><td>重点强调</td></tr>
+    <tr bgcolor="#ff0000"><td>状态色</td></tr>
+    <tr><td class="notheme" style="background:#00c400;color:#fff">保留原色</td></tr>
+  </tbody></table>`;
+  await openComponents(page, fixture.replace('<h2 id="history">', `${table}<h2 id="history">`));
+  const ordinary = page.locator("#techniques tr").nth(0).locator("td");
+  const highlight = page.locator("#techniques tr").nth(1).locator("td");
+  const status = page.locator("#techniques tr").nth(2).locator("td");
+  const originalColor = page.locator("#techniques .notheme");
+  const colors = [
+    ["dark", "linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72))", "rgb(200, 205, 213)"],
+    ["light", "linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.65))", "rgb(63, 70, 80)"],
+  ] as const;
+  for (const [theme, tint, foreground] of colors) {
+    if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
+    await expect(ordinary).toHaveCSS("background-image", tint);
+    await expect(highlight).toHaveCSS("background-image", tint);
+    await expect(status).toHaveCSS("background-image", tint);
+    await expect(ordinary).toHaveCSS("color", foreground);
+    await expect(highlight).toHaveCSS("color", foreground);
+    await expect(status).toHaveCSS("color", foreground);
+    await expect(originalColor).toHaveCSS("background-color", "rgb(0, 196, 0)");
   }
 });
 
@@ -289,8 +317,8 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
   await expect(modern).toHaveCSS("float", "left");
   await expect(modern).toHaveCSS("margin-left", "0px");
   await expect(legacy).toHaveCSS("float", "right");
-  await expect(modern).toHaveCSS("background-color", "rgb(22, 23, 27)");
-  await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgb(22, 23, 27)");
+  await expect(modern).toHaveCSS("background-color", "rgb(28, 31, 36)");
+  await expect(packed.locator(".thumb").first()).toHaveCSS("background-color", "rgb(28, 31, 36)");
   await expect(tmulti.locator(".trow").nth(1)).toHaveCSS("margin-top", "8px");
   await expect(tmulti.locator(".thumbinner")).toHaveCSS("border-radius", "8px");
   await expect(tmulti.locator(".tsingle img").first()).toHaveCSS("border-radius", "6px");
@@ -303,8 +331,8 @@ test("真实结构的图片容器保留排列和链接，在窄屏内收缩并�
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
     for (const [theme, background, caption] of [
-      ["dark", "rgb(22, 23, 27)", "rgb(148, 149, 159)"],
-      ["light", "rgb(245, 245, 247)", "rgb(112, 113, 123)"],
+      ["dark", "rgb(28, 31, 36)", "rgb(150, 158, 170)"],
+      ["light", "rgb(255, 255, 255)", "rgb(112, 121, 133)"],
     ] as const) {
       if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
       await expect(modern).toHaveCSS("background-color", background);
@@ -356,7 +384,7 @@ test("辅助模板保留维护状态、引用与嵌套导航交互并恢复原�
   await openComponents(page, fixture.replace('<h2 id="history">', `${auxiliaries}<h2 id="history">`));
   const article = page.locator(".mw-parser-output");
   const originalMarkup = await article.innerHTML();
-  for (const [theme, background] of [["dark", "rgb(22, 23, 27)"], ["light", "rgb(245, 245, 247)"]] as const) {
+  for (const [theme, background] of [["dark", "rgb(28, 31, 36)"], ["light", "rgb(255, 255, 255)"]] as const) {
     if (await page.locator("body").getAttribute("data-wm-theme") !== theme) await page.locator(".wm-theme-button").click();
     await expect(page.locator("#maintenance")).toHaveCSS("border-left-width", "4px");
     await expect(page.locator("#maintenance")).toHaveCSS("border-collapse", "separate");

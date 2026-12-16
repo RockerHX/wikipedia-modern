@@ -362,6 +362,13 @@ body.wm-active[data-wm-theme="light"] {
   color-scheme: light;
 }
 
+body.wm-active {
+  --wm-inline-table-tint: rgb(255 255 255 / 65%);
+}
+body.wm-active[data-wm-theme="dark"] {
+  --wm-inline-table-tint: rgb(0 0 0 / 72%);
+}
+
 body.wm-active :where(a, a:visited) { color: var(--wm-link); }
 body.wm-active a.new { color: #cf7a7a; }
 body.wm-active :is(a, button, input):focus-visible {
@@ -842,9 +849,9 @@ body.wm-active #mw-content-text .wikitable th {
   background: var(--wm-hover);
   color: var(--wm-heading);
 }
-body.wm-active[class~="page-地级市"] #mw-content-text :is(td, th)[bgcolor],
-body.wm-active[class~="page-地级市"] #mw-content-text :is(td, th)[style*="background"] {
-  background: var(--wm-hover) !important;
+body.wm-active #mw-content-text table:not(.infobox, .navbox, .ambox, .tmbox):not(.infobox table, .navbox table, .ambox table, .tmbox table) :is(td, th):is([bgcolor], [style*="background" i]):not(.notheme),
+body.wm-active #mw-content-text table:not(.infobox, .navbox, .ambox, .tmbox):not(.infobox table, .navbox table, .ambox table, .tmbox table) tr:is([bgcolor], [style*="background" i]):not(.notheme) > :is(td, th):not(.notheme) {
+  background-image: linear-gradient(var(--wm-inline-table-tint), var(--wm-inline-table-tint)) !important;
   color: var(--wm-text) !important;
 }
 /* Legacy data tables use border="1" instead of the wikitable class. */
