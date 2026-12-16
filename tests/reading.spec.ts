@@ -16,6 +16,7 @@ const fixture = `<!doctype html>
       <div style="height:900px"></div>
       <h2 id="早年">早年<span class="mw-editsection">[编辑]</span></h2><p>章节内容。</p>
       <h3><span id="研究">研究</span></h3><p>兼容旧版锚点。</p>
+      <h4 id="方法">方法</h4><p>深层章节内容。</p>
       <div style="height:900px"></div><ol><li id="cite_note-1">引用来源</li></ol>
     </div></div></div></main>
   </div></div></div>
@@ -55,6 +56,9 @@ test("目录跳转保留中文锚点和引用，返回原版保留正文", async
   await expect(page.getByRole("link", { name: "早年", exact: true })).toHaveAttribute("aria-current", "location");
   await page.getByRole("link", { name: "研究", exact: true }).click();
   await expect(page).toHaveURL(/#%E7%A0%94%E7%A9%B6$/);
+  await page.getByRole("link", { name: "方法", exact: true }).click();
+  await expect(page).toHaveURL(/#%E6%96%B9%E6%B3%95$/);
+  await expect(page.getByRole("link", { name: "方法", exact: true })).toHaveAttribute("data-level", "h4");
   await page.getByRole("button", { name: "查看原版" }).click();
   await expect(page.locator(".vector-header-container")).toBeVisible();
   await expect(page.locator("html")).toHaveClass("skin-theme-clientpref-day");

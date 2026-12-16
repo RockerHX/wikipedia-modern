@@ -1136,6 +1136,9 @@ body.wm-active .wm-toc-link {
   text-decoration: none;
 }
 body.wm-active .wm-toc-link[data-level="h3"] { padding-left: 24px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h4"] { padding-left: 36px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h5"] { padding-left: 48px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h6"] { padding-left: 60px; font-size: 11px; }
 body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   background: var(--wm-hover);
   color: var(--wm-heading);

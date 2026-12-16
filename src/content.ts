@@ -269,7 +269,7 @@ const initialize = async (): Promise<void> => {
   const restoreButton = createButton(labels.restore, "wm-restore-button");
   restoreButton.hidden = true;
   const header = createHeader(kind === "article" ? titleText : null, labels, themeButton, originalButton);
-  const headings = kind === "article" ? [...article.querySelectorAll<HTMLHeadingElement>("h2, h3")] : [];
+  const headings = kind === "article" ? [...article.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6")] : [];
   const sidebar = kind === "article" ? createContents(headings, labels) : null;
   const inspector = originalMetrics ? createInspector(article, originalMetrics, labels) : null;
   const development = __WIKIPEDIA_MODERN_DEV__
