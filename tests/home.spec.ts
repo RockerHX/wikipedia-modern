@@ -66,7 +66,7 @@ for (const home of homePages) {
     await expect(page.locator(".wm-header")).toBeVisible();
     await expect(page.locator(".wm-breadcrumb")).toHaveCount(0);
     await expect(page.locator(".wm-sidebar")).toHaveCount(0);
-    await expect(page.locator(".wm-header .wm-search input")).toBeVisible();
+    await expect(page.locator('.wm-header .wm-search input[type="search"]')).toBeVisible();
     const development = await page.locator(".wm-dev-toolbar").count() > 0;
     const original = page.locator(development ? ".wm-dev-original" : ".wm-original-button");
     const modern = page.locator(development ? ".wm-dev-modern" : ".wm-restore-button");
@@ -78,7 +78,7 @@ for (const home of homePages) {
     if (development) {
       const text = await page.locator("#mw-content-text").textContent();
       await page.locator(".wm-language-select").selectOption("en");
-      await expect(page.locator(".wm-header .wm-search input")).toHaveAttribute("placeholder", "Search Wikipedia");
+      await expect(page.locator('.wm-header .wm-search input[type="search"]')).toHaveAttribute("placeholder", "Search Wikipedia");
       expect(await page.locator("#mw-content-text").textContent()).toBe(text);
     }
 

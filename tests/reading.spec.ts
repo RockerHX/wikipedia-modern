@@ -64,6 +64,19 @@ test("目录跳转保留中文锚点和引用，返回原版保留正文", async
   await expect(page.locator('a[href="#cite_note-1"]')).toHaveText("引用");
 });
 
+test("顶栏搜索提交到 Wikipedia 搜索结果页并保留查询词", async ({ page }) => {
+  await openArticle(page);
+  const requestPromise = page.waitForRequest((request) => request.url().includes("/w/index.php"));
+  const search = page.getByRole("searchbox");
+  await search.fill("测试搜索词");
+  await search.press("Enter");
+  const request = await requestPromise;
+  const url = new URL(request.url());
+  expect(url.searchParams.get("title")).toBe("Special:Search");
+  expect(url.searchParams.get("search")).toBe("测试搜索词");
+  expect(url.searchParams.get("fulltext")).toBe("1");
+});
+
 test("主题设置在刷新后保留", async ({ page }) => {
   await openArticle(page);
   await expect(page.locator("body")).toHaveAttribute("data-wm-theme", "dark");

@@ -80,7 +80,7 @@ test("初始化期间遮住原始页面，准备完成后同一页面显示新�
   await expect(page.locator(".wm-breadcrumb")).toHaveCSS("animation-duration", "0.56s");
   const headerGeometry = await page.evaluate(() => {
     const loadingSearch = document.querySelector(".wm-loading-search")?.getBoundingClientRect();
-    const activeSearch = document.querySelector(".wm-search input")?.getBoundingClientRect();
+    const activeSearch = document.querySelector('.wm-search input[type="search"]')?.getBoundingClientRect();
     const loadingTheme = document.querySelector(".wm-loading-theme")?.getBoundingClientRect();
     const activeTheme = document.querySelector(".wm-theme-button")?.getBoundingClientRect();
     return {

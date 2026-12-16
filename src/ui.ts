@@ -38,13 +38,22 @@ export const createHeader = (
   const search = document.createElement("form");
   search.className = "wm-search";
   search.action = "/w/index.php";
+  search.method = "get";
   search.role = "search";
+  const searchTitle = document.createElement("input");
+  searchTitle.type = "hidden";
+  searchTitle.name = "title";
+  searchTitle.value = "Special:Search";
+  const fullTextSearch = document.createElement("input");
+  fullTextSearch.type = "hidden";
+  fullTextSearch.name = "fulltext";
+  fullTextSearch.value = "1";
   const input = document.createElement("input");
   input.type = "search";
   input.name = "search";
   input.placeholder = labels.search;
   input.setAttribute("aria-label", labels.search);
-  search.append(input);
+  search.append(searchTitle, fullTextSearch, input);
   header.append(search, themeButton, originalButton);
   return header;
 };
@@ -150,7 +159,7 @@ type ReadingLanguageTargets = {
 export const updateReadingLanguage = (targets: ReadingLanguageTargets, labels: Messages): void => {
   const breadcrumb = targets.header.querySelector(".wm-breadcrumb");
   if (breadcrumb && targets.title !== null) breadcrumb.textContent = `${labels.article} / ${targets.title}`;
-  const search = targets.header.querySelector("input");
+  const search = targets.header.querySelector<HTMLInputElement>('.wm-search input[type="search"]');
   if (search) {
     search.placeholder = labels.search;
     search.setAttribute("aria-label", labels.search);
