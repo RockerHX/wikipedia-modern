@@ -313,14 +313,14 @@ body.wm-development .wm-restore-button { display: none !important; }
 }
 
 body.wm-active {
-  --wm-bg: #101114;
-  --wm-surface: #16171b;
-  --wm-hover: #202127;
-  --wm-border: #2b2c33;
-  --wm-text: #c5c6ce;
-  --wm-heading: #f0f0f3;
-  --wm-muted: #94959f;
-  --wm-link: #a3abff;
+  --wm-bg: #15171b;
+  --wm-surface: #1c1f24;
+  --wm-hover: #252a31;
+  --wm-border: #343a43;
+  --wm-text: #c8cdd5;
+  --wm-heading: #f1f3f5;
+  --wm-muted: #969eaa;
+  --wm-link: #86b7f2;
   --background-color-base: var(--wm-bg);
   --background-color-neutral-subtle: var(--wm-surface);
   --background-color-interactive-subtle: var(--wm-hover);
@@ -351,14 +351,14 @@ body.wm-active.wm-entering #mw-content-text { animation-delay: 320ms; }
 }
 
 body.wm-active[data-wm-theme="light"] {
-  --wm-bg: #fcfcfd;
-  --wm-surface: #f5f5f7;
-  --wm-hover: #ececf1;
-  --wm-border: #e3e3e9;
-  --wm-text: #484951;
-  --wm-heading: #202127;
-  --wm-muted: #70717b;
-  --wm-link: #515bc4;
+  --wm-bg: #f7f8fa;
+  --wm-surface: #ffffff;
+  --wm-hover: #edf1f5;
+  --wm-border: #dce2e9;
+  --wm-text: #3f4650;
+  --wm-heading: #202832;
+  --wm-muted: #707985;
+  --wm-link: #285eaa;
   color-scheme: light;
 }
 
@@ -841,6 +841,11 @@ body.wm-active #mw-content-text .wikitable.succession-box tr:first-child > th:la
 body.wm-active #mw-content-text .wikitable th {
   background: var(--wm-hover);
   color: var(--wm-heading);
+}
+body.wm-active[class~="page-地级市"] #mw-content-text :is(td, th)[bgcolor],
+body.wm-active[class~="page-地级市"] #mw-content-text :is(td, th)[style*="background"] {
+  background: var(--wm-hover) !important;
+  color: var(--wm-text) !important;
 }
 /* Legacy data tables use border="1" instead of the wikitable class. */
 body.wm-active:not(.wm-mainpage) #mw-content-text table[border="1"]:not([class]):not(.infobox table, .navbox table, .ambox table, .tmbox table):has(> tbody > tr > th) {
