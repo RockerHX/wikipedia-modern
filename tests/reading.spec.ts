@@ -62,9 +62,13 @@ test("目录跳转保留中文锚点和引用，返回原版保留正文", async
   await page.getByRole("button", { name: "查看原版" }).click();
   await expect(page.locator(".vector-header-container")).toBeVisible();
   await expect(page.locator("html")).toHaveClass("skin-theme-clientpref-day");
+  if (!(await page.locator(".wm-dev-toolbar").count())) {
+    await expect(page.locator(".wm-restore-button")).toBeFocused();
+  }
   expect(await article.textContent()).toBe(text);
   await page.getByRole("button", { name: "现代阅读" }).click();
   await expect(page.locator(".wm-header")).toBeVisible();
+  await expect(page.locator("html")).toHaveClass("skin-theme-clientpref-night");
   await expect(page.locator('a[href="#cite_note-1"]')).toHaveText("引用");
 });
 
@@ -321,8 +325,13 @@ test("开发语言预览即时更新界面和打开的报告，保持文章和�
   const select = page.locator(".wm-language-select");
   test.skip(!(await select.count()), "requires a development-mode bundle");
   const originalArticle = await page.locator("#mw-content-text").innerHTML();
+  const search = page.getByRole("searchbox");
+  await search.fill("保留输入");
   await page.getByRole("button", { name: "检查页面" }).click();
   await select.selectOption("en");
+  await expect(search).toHaveValue("保留输入");
+  await expect(page.locator(".wm-breadcrumb")).toHaveText("Encyclopedia / 测试条目");
+  await expect(page.locator(".wm-toc-link").first()).toHaveText("Overview");
   await expect(page.getByRole("searchbox")).toHaveAttribute("aria-label", "Search Wikipedia");
   await expect(page.locator(".wm-sidebar")).toHaveAttribute("aria-label", "On this page");
   await expect(page.locator(".wm-inspector-summary")).toHaveText("Article structure looks intact");
@@ -336,6 +345,9 @@ test("开发语言预览即时更新界面和打开的报告，保持文章和�
   await page.getByRole("button", { name: "檢視原版" }).click();
   await select.selectOption("en");
   await expect(page.locator("body")).not.toHaveClass(/wm-active/);
+  await expect(page.locator(".wm-inspector")).toBeHidden();
+  await expect(page.locator(".wm-inspector-toggle")).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: "Original view" })).toBeDisabled();
   await page.getByRole("button", { name: "Modern view" }).click();
   await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
   await page.evaluate(() => window.scrollTo(0, 450));

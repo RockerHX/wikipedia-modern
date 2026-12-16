@@ -124,6 +124,7 @@ test("词条链接或刷新开始时提前显示进度条和骨架", async ({ pa
     return state;
   });
   expect(navigationPreview).toEqual({ loading: true, progress: true, skeletonLines: 24 });
+  await expect(page.locator(".wm-loading-screen:not(.is-ready)")).toHaveCount(0);
   await page.evaluate(() => window.dispatchEvent(new Event("beforeunload")));
   await expect(page.locator(".wm-loading-screen:not(.is-ready)")).toBeVisible();
 });
