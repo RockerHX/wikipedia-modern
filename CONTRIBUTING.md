@@ -11,7 +11,8 @@
 | `src/i18n/` | 有类型约束的简体、繁体、英文文案和页面语言回退 |
 | `src/theme.ts` | 明暗主题、设置保存、原版/新版切换与阅读位置恢复 |
 | `src/inspector.ts` | 内容快照、可见性检查、报告与问题定位 |
-| `public/styles.css` | 配色变量、布局、组件、响应式与打印样式 |
+| `public/styles.css` | 样式入口、加载顺序和打印规则 |
+| `src/styles/` | 主题与布局、加载骨架、首页、正文、表格、图片、导航及开发工具的样式 |
 | `public/manifest.json` | 扩展权限、页面匹配和内容脚本声明（包括首帧运行时机） |
 | `public/_locales/` | Chrome 按浏览器语言选择的扩展名称与描述 |
 | `tests/reading.spec.ts` | 浏览器行为回归与不同视口、主题的布局检查 |
@@ -22,7 +23,9 @@
 
 `content.ts` 负责首帧和导航时机，等待页面解析后装配各模块。UI 在正式版顶栏或开发工具条中提供同一组视图切换操作。`theme.ts` 只依赖 UI 的类型，检查器自行管理快照和面板。入口把切回原版时的关闭动作绑定到检查器。模块不反向依赖入口。
 
-Vite 最终把这些模块合成一个 `dist/content.js`，同时复制 `public/` 文件。生产版与开发版使用同一个 Manifest；开发版通过编译常量开启检查工具，生产版移除相关分支。
+Vite 从 `src/content.ts` 构建 `dist/content.js` 和独立的 `dist/styles.css`。样式入口中的 `@import` 在构建时合并，Chrome 按同一份 Manifest 在 `document_start` 加载两份文件。只有开发构建包含工具条、检查器及对应的 `development.css`。
+
+修改样式时，在 `src/styles/` 下对应文件中维护组件和它的响应式规则。骨架屏与正式顶栏、侧栏共享的尺寸放在 `navigation.css`。新增公共样式文件时，在 `public/styles.css` 中按层叠顺序引入。
 
 优先扩展现有职责明确的模块。只有独立行为或实际复用需求出现时再拆文件；不为单一函数创建通用层，也不按文件行数机械拆分。
 

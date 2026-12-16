@@ -1,0 +1,155 @@
+body.wm-active #mw-content-text .infobox {
+  width: 280px;
+  max-width: 100%;
+  margin: 0 0 24px 32px;
+  padding: 16px;
+  border-spacing: 0;
+  font-size: 13px;
+  line-height: 1.65;
+
+  :is(td, th):not(.ib-settlement > tbody > tr > *) { padding: 5px 4px; }
+  :is(.infobox-title, .infobox-above) {
+    color: var(--wm-heading);
+    font-size: 19px;
+    font-weight: 600;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+  }
+  :is(.infobox-header, .infobox-label) { color: var(--wm-heading); }
+}
+
+body.wm-active:not(.wm-mainpage) #mw-content-text {
+  .infobox {
+    border-collapse: separate;
+    background: var(--wm-surface) !important;
+  }
+  .infobox :is(.infobox-title, .infobox-above, .infobox-header, .infobox-subheader) {
+    background: var(--wm-hover) !important;
+    color: var(--wm-heading) !important;
+
+    &:not(.ib-settlement > tbody > tr > *) { padding: 8px; }
+  }
+
+  /* Settlement infoboxes keep Wikipedia's compact table and image spacing. */
+  .infobox.ib-settlement {
+    width: 324px;
+    padding: 0;
+    border-radius: 0;
+  }
+  .ib-settlement > tbody > tr > .infobox-above { background: transparent !important; }
+  .infobox :is(.infobox, .infobox-subbox) {
+    float: none !important;
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent !important;
+    font-size: inherit;
+    line-height: inherit;
+
+    :is(.infobox-title, .infobox-above) { font-size: inherit; }
+  }
+}
+
+@media (max-width: 1100px) {
+  body.wm-active #mw-content-text .infobox { width: 240px; margin-inline-start: 24px; }
+}
+@media (max-width: 560px) {
+  body.wm-active #mw-content-text .infobox { float: none !important; width: 100%; margin: 0 0 24px; box-sizing: border-box; }
+  body.wm-active:not(.wm-mainpage) #mw-content-text .infobox.ib-settlement { width: 100%; }
+}
+
+body.wm-active #mw-content-text .wikitable {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+
+  :is(td, th) {
+    padding: 8px 12px;
+    border-color: var(--wm-border);
+  }
+  th {
+    background: var(--wm-hover);
+    color: var(--wm-heading);
+  }
+
+  &.succession-box {
+    display: table;
+    width: auto;
+    margin: 0.5em auto;
+    overflow: visible;
+
+    th[style*="#FFFF00" i] {
+      background-color: var(--wm-hover) !important;
+      color: var(--wm-heading);
+    }
+    tr:first-child > th:first-child { border-top-left-radius: 7px; }
+    tr:first-child > th:last-child { border-top-right-radius: 7px; }
+  }
+}
+
+body.wm-active #mw-content-text table:not(.infobox, .navbox, .ambox, .tmbox):not(:is(.infobox, .navbox, .ambox, .tmbox) table) {
+  :is(td, th):is([bgcolor], [style*="background" i]):not(.notheme),
+  tr:is([bgcolor], [style*="background" i]):not(.notheme) > :is(td, th):not(.notheme) {
+    background-image: linear-gradient(var(--wm-inline-table-tint), var(--wm-inline-table-tint)) !important;
+    color: var(--wm-text) !important;
+  }
+}
+
+body.wm-active:not(.wm-mainpage) #mw-content-text table:not([class]):not(:is(.infobox, .navbox, .ambox, .tmbox) table) {
+  /* Legacy data tables use border="1" instead of the wikitable class. */
+  &[border="1"]:has(> tbody > tr > th) {
+    display: block;
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    margin: 16px 0 !important;
+    overflow-x: auto;
+    border: 1px solid var(--wm-border) !important;
+    border-radius: 8px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--wm-surface) !important;
+    color: var(--wm-text);
+    font-size: 14px;
+    line-height: 1.7;
+
+    > tbody > tr > :is(td, th) {
+      padding: 8px 12px;
+      text-align: start;
+      vertical-align: middle;
+      border: 0;
+      border-bottom: 1px solid var(--wm-border);
+    }
+    > tbody > tr:last-child > :is(td, th) { border-bottom: 0; }
+    > tbody > tr > th {
+      background: var(--wm-hover);
+      color: var(--wm-heading);
+    }
+    > tbody > tr > th[style*="#f9f9f9" i] { background: var(--wm-hover) !important; }
+    /* Silver rows mark inactive entries; preserve the distinction using theme colors. */
+    > tbody > tr[bgcolor="silver" i]:not(.notheme) {
+      background: var(--wm-hover);
+      color: var(--wm-text);
+    }
+
+    /* Wikipedia's night-mode protection assumes these tables still have white backgrounds. */
+    > tbody > tr > :is(td, th):not([bgcolor], [style*="background" i], .notheme) {
+      a:not([style], .mw-selflink, .notheme a) { color: var(--wm-link) !important; }
+      a.new:not([style], .notheme a) { color: #cf7a7a !important; }
+    }
+  }
+
+  /* Keep side-by-side legacy tables inside their original layout container. */
+  &:has(> tbody > tr > td > table[border="1"]:not([class])) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

@@ -1,0 +1,60 @@
+/* Preserve the source image layout while containing fixed thumbnail widths. */
+body.wm-active:not(.wm-mainpage) #mw-content-text {
+  :is(figure[typeof~="mw:File/Thumb"], .thumb) {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
+  .thumbinner { max-width: calc(100% - 8px); }
+  figure[typeof~="mw:File/Thumb"],
+  .thumb:is(.tleft, .tright) { margin: 0 0 24px 24px; }
+  figure[typeof~="mw:File/Thumb"].mw-halign-left,
+  .thumb.tleft { margin: 0 24px 24px 0; }
+  figure[typeof~="mw:File/Thumb"]:is(.mw-halign-none, .mw-halign-center) { margin: 0 auto 24px; }
+  :is(figure[typeof~="mw:File/Thumb"], .thumb) img {
+    max-width: 100%;
+    height: auto;
+  }
+  :is(figcaption, .thumbcaption, .gallerytext) {
+    color: var(--wm-muted);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .tmulti .trow + .trow { margin-top: 8px; }
+  .tmulti .thumbinner {
+    border: 1px solid var(--wm-border) !important;
+    border-radius: 8px;
+    background: var(--wm-surface);
+  }
+  .tmulti .thumbimage {
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 6px;
+  }
+  .tmulti :is(.thumbimage, .tsingle) img {
+    display: block;
+    border-radius: 6px;
+  }
+
+  .ib-settlement :is(img, .thumbinner, .thumbimage),
+  .ib-settlement .tmulti :is(.thumbimage, .tsingle) img { border-radius: 0; }
+  .ib-settlement .tmulti .thumbinner {
+    border: 0 !important;
+    background: transparent;
+  }
+  .ib-settlement .tmulti .trow + .trow { margin-top: 0; }
+  .ib-settlement .tmulti .thumbimage { border: 1px solid var(--wm-border) !important; }
+
+  .gallery.mw-gallery-packed .thumb {
+    border: 1px solid var(--wm-border);
+    border-radius: 8px;
+    background: var(--wm-surface);
+  }
+
+  @media (max-width: 560px) {
+    :is(figure[typeof~="mw:File/Thumb"], .thumb:is(.tleft, .tright)) {
+      float: none;
+      margin: 0 0 20px;
+    }
+  }
+}

@@ -4,6 +4,15 @@ import { chromium, expect, test } from "@playwright/test";
 
 const fixture = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body class="ns-0 action-view skin-vector skin-vector-2022"><main id="content"><h1 id="firstHeading">Test article</h1><div id="mw-content-text"><p>Article content</p></div></main></body></html>`;
 
+test("首帧样式在构建时合并，开发样式随工具条一起打包", () => {
+  const styles = readFileSync("dist/styles.css", "utf8");
+  const content = readFileSync("dist/content.js", "utf8");
+  expect(styles).not.toContain("@import");
+  expect(styles).toContain(".wm-loading-screen");
+  expect(styles.includes(".wm-dev-toolbar")).toBe(content.includes("wm-dev-toolbar"));
+  expect(styles.includes(".wm-inspector")).toBe(content.includes("wm-inspector"));
+});
+
 test("正文分段解析时保留加载层，目录包含后续章节", async ({ page }) => {
   const content = readFileSync("dist/content.js", "utf8");
   const styles = readFileSync("dist/styles.css", "utf8");

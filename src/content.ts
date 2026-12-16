@@ -1,3 +1,4 @@
+import "../public/styles.css";
 import { developmentMessagesForLanguage, languagePreferenceFrom, messagesForLanguage, type LanguagePreference } from "./i18n";
 import { createInspector } from "./inspector";
 import { connectThemeControls } from "./theme";
