@@ -1,5 +1,27 @@
 # Changelog
 
+## [1.2.2] - 2026-12-16
+
+### Added
+
+- The table of contents and active-section highlighting now include headings down to level six, with indentation for each level.
+
+### Fixed
+
+- The header search box opens Wikipedia's full-text search results and preserves the query.
+- On right-to-left pages, the sidebar, article spacing, section indentation and notice accents follow the reading direction.
+
+### Changed
+
+- Softened the light and dark themes and adjusted the contrast of text on colored table cells while preserving the original color markers.
+
+### 中文
+
+- 目录和当前章节高亮支持二级至六级标题，按层级缩进。
+- 修复顶栏搜索，按回车后进入 Wikipedia 全文搜索结果页并保留查询词。
+- 在从右向左阅读的页面上，侧栏、正文留白、目录缩进和提示强调线随阅读方向调整。
+- 调整深浅主题，让背景色更柔和，改善彩色表格单元格的文字对比度，并保留原始颜色标记。
+
 ## [1.2.1] - 2026-12-16
 
 ### Fixed
