@@ -112,7 +112,7 @@ html[data-wm-home-supported]:not([data-wm-ready]) body.action-view.skin-vector:i
   box-sizing: border-box;
   width: 250px;
   height: 32px;
-  margin-left: auto;
+  margin-inline-start: auto;
   padding: 0 12px;
   border: 1px solid #2b2c33;
   border-radius: 6px;
@@ -147,12 +147,13 @@ html[data-wm-home-supported]:not([data-wm-ready]) body.action-view.skin-vector:i
 }
 .wm-loading-sidebar {
   position: fixed;
-  inset: 64px auto 0 0;
+  inset-block: 64px 0;
+  inset-inline-start: 0;
   box-sizing: border-box;
   width: 232px;
   padding: 30px 26px;
   overflow: hidden;
-  border-right: 1px solid #2b2c33;
+  border-inline-end: 1px solid #2b2c33;
 }
 .wm-skeleton-line {
   display: block;
@@ -168,12 +169,12 @@ html[data-wm-home-supported]:not([data-wm-ready]) body.action-view.skin-vector:i
   box-sizing: border-box;
   max-width: 1192px;
   min-height: 100vh;
-  margin-left: 232px;
+  margin-inline-start: 232px;
   padding: 104px 56px 40px;
 }
 .wm-loading-content > .wm-skeleton-title { width: 42%; height: 34px; margin-bottom: 36px; }
 .wm-skeleton-infobox {
-  float: right;
+  float: inline-end;
   box-sizing: border-box;
   width: 280px;
   height: 240px;
@@ -192,12 +193,12 @@ html[data-wm-home-supported]:not([data-wm-ready]) body.action-view.skin-vector:i
 @keyframes wm-loading-glow { 50% { opacity: .3; transform: translateX(12px); } }
 @keyframes wm-skeleton-pulse { 50% { opacity: .55; } }
 @media (max-width: 1100px) {
-  .wm-loading-content { padding-right: 32px; padding-left: 32px; }
-  .wm-skeleton-infobox { width: 240px; margin-left: 24px; }
+  .wm-loading-content { padding-inline: 32px; }
+  .wm-skeleton-infobox { width: 240px; margin-inline-start: 24px; }
 }
 @media (max-width: 800px) {
   .wm-loading-sidebar { display: none; }
-  .wm-loading-content { margin-left: 0; padding: 92px 24px 24px; }
+  .wm-loading-content { margin-inline-start: 0; padding: 92px 24px 24px; }
   .wm-loading-header { gap: 8px; padding: 0 16px; }
 }
 @media (max-width: 560px) {
@@ -283,7 +284,7 @@ body.wm-development .wm-restore-button { display: none !important; }
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 .wm-inspector-close { flex-shrink: 0; min-height: 28px; padding: 0 8px !important; border-radius: 5px !important; }
@@ -388,7 +389,7 @@ body.wm-active :where(.mw-page-container, .mw-page-container-inner, .mw-content-
   color: var(--wm-text);
 }
 body.wm-active .mw-page-container {
-  margin-left: 232px;
+  margin-inline-start: 232px;
   padding: 104px 56px 40px;
 }
 body.wm-active .mw-content-container {
@@ -662,15 +663,15 @@ body.wm-active:not(.wm-mainpage) #mw-content-text .mw-heading2 h2 {
   border: 0;
 }
 body.wm-active .mw-editsection {
-  margin-left: 12px;
+  margin-inline-start: 12px;
   font-size: 11px;
   font-weight: 400;
 }
 body.wm-active .mw-editsection a { color: var(--wm-muted); }
 body.wm-active :is(.hatnote, .dablink) {
   margin-bottom: 20px;
-  padding-left: 14px;
-  border-left: 2px solid var(--wm-border);
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--wm-border);
   color: var(--wm-muted);
   font-size: 13px;
 }
@@ -691,21 +692,25 @@ body.wm-active:not(.wm-mainpage) #mw-content-text .hatnote:has(.hatnote-notice-i
   width: fit-content;
   max-width: 100%;
   min-height: 42px;
-  padding: 9px 14px 9px 54px;
+  padding: 9px 14px;
+  padding-inline-start: 54px !important;
   border: 1px solid color-mix(in srgb, var(--wm-link) 26%, var(--wm-border));
-  border-left: 4px solid var(--wm-link);
+  border-inline-start: 4px solid var(--wm-link);
   background: color-mix(in srgb, var(--wm-link) 8%, var(--wm-bg)) !important;
   color: var(--wm-text);
 }
 body.wm-active:not(.wm-mainpage) #mw-content-text .hatnote-notice-img {
   position: absolute;
   top: 50%;
-  left: 15px;
+  inset-inline-start: 15px;
   width: 25px;
   height: 19px;
   margin: 0;
   transform: translateY(-50%);
 }
+body.wm-active:not(.wm-mainpage) #mw-content-text .hatnote-notice-img { left: 15px; }
+body.wm-active:not(.wm-mainpage) #mw-content-text :dir(rtl) .hatnote:has(.hatnote-notice-img) { padding-right: 54px !important; }
+body.wm-active:not(.wm-mainpage) #mw-content-text :dir(rtl) .hatnote-notice-img { left: auto; }
 body.wm-active:not(.wm-mainpage) #mw-content-text .hatnote-notice-img::after {
   content: none;
 }
@@ -728,18 +733,18 @@ body.wm-active #mw-content-text :is(.ambox, .tmbox) {
   border-collapse: separate;
   border-spacing: 0;
   border-top: 1px solid var(--wm-border);
-  border-right: 1px solid var(--wm-border);
+  border-inline-end: 1px solid var(--wm-border);
   border-bottom: 1px solid var(--wm-border);
-  border-left-width: 4px;
+  border-inline-start-width: 4px;
   background: var(--wm-surface) !important;
   font-size: 13px;
   line-height: 1.7;
 }
 body.wm-active #mw-content-text .ambox-content {
-  border-left-color: #f28500 !important;
+  border-inline-start-color: #f28500 !important;
 }
 body.wm-active #mw-content-text .ambox-style {
-  border-left-color: #fc3 !important;
+  border-inline-start-color: #fc3 !important;
 }
 body.wm-active #mw-content-text :is(.ambox, .tmbox) > tbody > tr > :is(td, th) {
   padding: 10px 12px;
@@ -750,7 +755,7 @@ body.wm-active #mw-content-text :is(.ambox, .tmbox) > tbody > tr > :is(td, th) {
 }
 body.wm-active #mw-content-text :is(.ambox, .tmbox) > tbody > tr > :first-child:has(+ td) {
   width: 28px;
-  padding-right: 0;
+  padding-inline-end: 0;
   text-align: center;
 }
 body.wm-active #mw-content-text :is(.ambox, .tmbox) img {
@@ -1051,7 +1056,7 @@ body.wm-active .wm-brand::before {
   place-items: center;
   width: 26px;
   height: 26px;
-  margin-right: 10px;
+  margin-inline-end: 10px;
   border: 1px solid var(--wm-border);
   border-radius: 7px;
   font-family: Georgia, serif;
@@ -1065,7 +1070,7 @@ body.wm-active .wm-breadcrumb {
 body.wm-active .wm-search {
   flex: 0 1 250px;
   min-width: 120px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 body.wm-active .wm-search input {
   box-sizing: border-box;
@@ -1101,7 +1106,8 @@ body.wm-active :is(.wm-theme-button, .wm-original-button):hover {
 }
 body.wm-active .wm-sidebar {
   position: fixed;
-  inset: 64px auto 0 0;
+  inset-block: 64px 0;
+  inset-inline-start: 0;
   z-index: 100;
   display: block;
   box-sizing: border-box;
@@ -1109,7 +1115,7 @@ body.wm-active .wm-sidebar {
   padding: 24px 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid var(--wm-border);
+  border-inline-end: 1px solid var(--wm-border);
   background: var(--wm-bg);
   scrollbar-width: thin;
 }
@@ -1135,23 +1141,23 @@ body.wm-active .wm-toc-link {
   line-height: 1.5;
   text-decoration: none;
 }
-body.wm-active .wm-toc-link[data-level="h3"] { padding-left: 24px; font-size: 11px; }
-body.wm-active .wm-toc-link[data-level="h4"] { padding-left: 36px; font-size: 11px; }
-body.wm-active .wm-toc-link[data-level="h5"] { padding-left: 48px; font-size: 11px; }
-body.wm-active .wm-toc-link[data-level="h6"] { padding-left: 60px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h3"] { padding-inline-start: 24px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h4"] { padding-inline-start: 36px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h5"] { padding-inline-start: 48px; font-size: 11px; }
+body.wm-active .wm-toc-link[data-level="h6"] { padding-inline-start: 60px; font-size: 11px; }
 body.wm-active .wm-toc-link:is(:hover, [aria-current]) {
   background: var(--wm-hover);
   color: var(--wm-heading);
 }
 
 @media (max-width: 1100px) {
-  body.wm-active .mw-page-container { padding-right: 32px; padding-left: 32px; }
+  body.wm-active .mw-page-container { padding-inline: 32px; }
   body.wm-active .wm-breadcrumb { display: none; }
-  body.wm-active #mw-content-text .infobox { width: 240px; margin-left: 24px; }
+  body.wm-active #mw-content-text .infobox { width: 240px; margin-inline-start: 24px; }
 }
 @media (max-width: 800px) {
   body.wm-active .wm-sidebar { display: none; }
-  body.wm-active .mw-page-container { margin-left: 0; padding: 92px 24px 24px; }
+  body.wm-active .mw-page-container { margin-inline-start: 0; padding: 92px 24px 24px; }
   body.wm-active.wm-mainpage .mw-page-container { padding: 88px 24px 32px; }
   body.wm-active .wm-header { gap: 8px; padding: 0 16px; }
   body.wm-active .wm-brand { flex-basis: auto; }

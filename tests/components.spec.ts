@@ -513,3 +513,23 @@ test("消歧义提示条图标垂直居中，主标题与正文保留原有层�
     }
   }
 });
+
+test("RTL 阅读界面将侧栏、目录缩进和提示卡片强调线置于阅读方向", async ({ page }) => {
+  const rtlHtml = fixture.replace('<html lang="zh-CN"', '<html lang="ar" dir="rtl"');
+  const html = rtlHtml.replace('<h2 id="history">历史</h2>', '<div role="note" class="hatnote"><span class="hatnote-notice-img"></span>تنبيه</div><h2 id="history">历史</h2><h3 id="subsection">فرع</h3>');
+  await openComponents(page, html);
+  const sidebar = page.locator(".wm-sidebar");
+  const headingLink = sidebar.locator('.wm-toc-link[data-level="h3"]');
+  const note = page.locator(".hatnote");
+  await expect(sidebar).toHaveCSS("right", "0px");
+  await expect(headingLink).toHaveCSS("padding-right", "24px");
+  await expect(headingLink).toHaveCSS("padding-left", "12px");
+  await expect(note).toHaveCSS("padding-right", "54px");
+  await expect(note).toHaveCSS("padding-left", "14px");
+  await expect(note).toHaveCSS("border-right-width", "4px");
+  await expect(note).toHaveCSS("border-left-width", "1px");
+  await expect(page.locator(".mw-page-container")).toHaveCSS("margin-right", "232px");
+  await showOriginal(page);
+  await expect(page.locator(".wm-header")).toBeHidden();
+  await expect(page.locator(".mw-page-container")).toHaveCSS("margin", "0px");
+});
