@@ -1,4 +1,4 @@
-import type { Messages } from "./en";
+import type { DevelopmentMessages, Messages } from "./en";
 
 export const zhTW: Messages = {
   contents: "本頁目錄",
@@ -8,14 +8,14 @@ export const zhTW: Messages = {
   restore: "現代閱讀",
   article: "百科條目",
   top: "概覽",
+};
+
+export const zhTWDevelopment: DevelopmentMessages = {
   development: "開發模式",
   developmentSwitcher: "開發視覺切換",
   language: {
     label: "預覽語言",
     automatic: "自動（跟隨頁面）",
-    simplified: "简体中文",
-    traditional: "繁體中文",
-    english: "English",
   },
   inspector: {
     button: "檢查頁面",

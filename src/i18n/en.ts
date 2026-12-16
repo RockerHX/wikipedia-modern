@@ -6,14 +6,14 @@ export const en = {
   restore: "Modern view",
   article: "Encyclopedia",
   top: "Overview",
+};
+
+export const enDevelopment = {
   development: "Development",
   developmentSwitcher: "Development view switcher",
   language: {
     label: "Preview language",
     automatic: "Auto (page language)",
-    simplified: "简体中文",
-    traditional: "繁體中文",
-    english: "English",
   },
   inspector: {
     button: "Inspect page",
@@ -55,3 +55,4 @@ export const en = {
 };
 
 export type Messages = typeof en;
+export type DevelopmentMessages = typeof enDevelopment;

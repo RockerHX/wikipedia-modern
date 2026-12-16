@@ -1,14 +1,24 @@
-import { en, type Messages } from "./en";
-import { zhCN } from "./zh-CN";
-import { zhTW } from "./zh-TW";
+import { en, enDevelopment, type DevelopmentMessages, type Messages } from "./en";
+import { zhCN, zhCNDevelopment } from "./zh-CN";
+import { zhTW, zhTWDevelopment } from "./zh-TW";
 
-export type { Messages } from "./en";
-export type Locale = "en" | "zh-CN" | "zh-TW";
+export type { DevelopmentMessages, Messages } from "./en";
+
+export const previewLanguages = [
+  ["zh-CN", "简体中文"],
+  ["zh-TW", "繁體中文"],
+  ["en", "English"],
+] as const;
+export type Locale = typeof previewLanguages[number][0];
 export type LanguagePreference = "auto" | Locale;
 
 const dictionaries: Record<Locale, Messages> = { en, "zh-CN": zhCN, "zh-TW": zhTW };
+const developmentDictionaries: Record<Locale, DevelopmentMessages> = {
+  en: enDevelopment, "zh-CN": zhCNDevelopment, "zh-TW": zhTWDevelopment,
+};
 
-export const resolveLocale = (language: string): Locale => {
+export const resolveLocale = (language: string, preference: LanguagePreference = "auto"): Locale => {
+  if (preference !== "auto") return preference;
   const [base, ...subtags] = language.trim().toLowerCase().replaceAll("_", "-").split("-");
   if (base !== "zh") return "en";
   if (subtags.includes("hant")) return "zh-TW";
@@ -17,7 +27,10 @@ export const resolveLocale = (language: string): Locale => {
 };
 
 export const languagePreferenceFrom = (value: unknown): LanguagePreference =>
-  value === "en" || value === "zh-CN" || value === "zh-TW" ? value : "auto";
+  previewLanguages.find(([locale]) => locale === value)?.[0] ?? "auto";
 
 export const messagesForLanguage = (language: string, preference: LanguagePreference = "auto"): Messages =>
-  dictionaries[preference === "auto" ? resolveLocale(language) : preference];
+  dictionaries[resolveLocale(language, preference)];
+
+export const developmentMessagesForLanguage = (language: string, preference: LanguagePreference): DevelopmentMessages =>
+  developmentDictionaries[resolveLocale(language, preference)];

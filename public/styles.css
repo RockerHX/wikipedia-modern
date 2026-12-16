@@ -257,8 +257,6 @@ html[data-wm-home-supported]:not([data-wm-ready]) body.action-view.skin-vector:i
   font: inherit;
   cursor: pointer;
 }
-body.wm-development .wm-original-button,
-body.wm-development .wm-restore-button { display: none !important; }
 .wm-inspector:not([hidden]) {
   position: fixed;
   top: 80px;

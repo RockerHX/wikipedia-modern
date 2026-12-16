@@ -54,6 +54,7 @@ test("初始化期间遮住原始页面，准备完成后同一页面显示新�
   await expect(page.locator("body")).toHaveCSS("visibility", "hidden");
   await page.addScriptTag({ path: "dist/content.js" });
   await expect(page.locator(".wm-loading-screen")).toBeVisible();
+  await expect(page.locator(".wm-loading-screen")).toHaveAttribute("aria-hidden", "true");
   await expect(page.locator(".wm-loading-brand")).toContainText("Wikipedia");
   await expect(page.locator(".wm-loading-search")).toHaveText("Search Wikipedia");
   await expect(page.locator(".wm-loading-theme")).toHaveText("☀");

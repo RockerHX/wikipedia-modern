@@ -1,4 +1,4 @@
-import type { Messages } from "./en";
+import type { DevelopmentMessages, Messages } from "./en";
 
 export const zhCN: Messages = {
   contents: "本页目录",
@@ -8,14 +8,14 @@ export const zhCN: Messages = {
   restore: "现代阅读",
   article: "百科条目",
   top: "概览",
+};
+
+export const zhCNDevelopment: DevelopmentMessages = {
   development: "开发模式",
   developmentSwitcher: "开发视觉切换",
   language: {
     label: "预览语言",
     automatic: "自动（跟随页面）",
-    simplified: "简体中文",
-    traditional: "繁體中文",
-    english: "English",
   },
   inspector: {
     button: "检查页面",

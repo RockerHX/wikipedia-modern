@@ -1,28 +1,24 @@
-import type { Messages } from "./i18n";
-import { createButton } from "./ui";
+import type { DevelopmentMessages } from "./i18n";
+import { createButton, element } from "./ui";
 
-type MetricCounts = {
-  headings: number;
-  paragraphs: number;
-  images: number;
-  tables: number;
-  citations: number;
-  links: number;
-};
-
-export type ContentMetrics = {
+type InspectorText = DevelopmentMessages["inspector"];
+type ContentMetrics = {
   text: string;
-  counts: MetricCounts;
-  visibleElements: Element[];
-  visibleUiElements: Element[];
+  counts: Record<keyof InspectorText["metrics"], number>;
   documentWidth: number;
   viewportWidth: number;
 };
 
-export type InspectorControls = {
+type OriginalSnapshot = ContentMetrics & {
+  visibleElements: Element[];
+  visibleUiElements: Set<Element>;
+};
+
+type InspectorControls = {
   button: HTMLButtonElement;
   panel: HTMLElement;
-  updateLanguage: (labels: Messages) => void;
+  hide: () => void;
+  updateLanguage: (labels: InspectorText) => void;
 };
 
 const hiddenUi = [
@@ -40,144 +36,131 @@ const hiddenUi = [
 
 const metricKeys = ["headings", "paragraphs", "images", "tables", "citations", "links"] as const;
 
-const isVisible = (element: Element): boolean => {
-  if (element.closest("body.wm-entering") && element.closest("#mw-content-text")) {
-    return element.checkVisibility({ checkVisibilityCSS: true });
-  }
-  return element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
-};
+const isVisible = (node: Element): boolean => node.checkVisibility({
+  checkVisibilityCSS: true,
+  checkOpacity: !node.closest("body.wm-entering #mw-content-text"),
+});
 
-export const collectContentMetrics = (article: HTMLElement): ContentMetrics => {
-  const targets = [...article.querySelectorAll("h2, h3, h4, p, li, img, table, figure, pre, blockquote, .mwe-math-element, .reference, .infobox, .ambox, .thumb")];
+const collectContentMetrics = (article: HTMLElement): ContentMetrics => {
+  const count = (selector: string) => article.querySelectorAll(selector).length;
   return {
-    text: article.textContent?.replace(/\s+/g, " ").trim() || "",
+    text: article.textContent.replace(/\s+/g, " ").trim(),
     counts: {
-      headings: article.querySelectorAll("h2, h3, h4").length,
-      paragraphs: article.querySelectorAll("p").length,
-      images: article.querySelectorAll("img").length,
-      tables: article.querySelectorAll("table").length,
-      citations: article.querySelectorAll(".reference").length || article.querySelectorAll("a[href^='#cite_note']").length,
-      links: article.querySelectorAll("a[href]").length,
+      headings: count("h2, h3, h4"),
+      paragraphs: count("p"),
+      images: count("img"),
+      tables: count("table"),
+      citations: count(".reference") || count("a[href^='#cite_note']"),
+      links: count("a[href]"),
     },
-    visibleElements: targets.filter(isVisible),
-    visibleUiElements: [...new Set(hiddenUi.flatMap(([, selector]) => [...document.querySelectorAll(selector)]))].filter(isVisible),
     documentWidth: document.documentElement.scrollWidth,
     viewportWidth: window.innerWidth,
   };
 };
 
-const createInspectorRow = (label: string, detail: string, warning = false): HTMLElement => {
-  const row = document.createElement("div");
-  row.className = warning ? "wm-inspector-warning" : "wm-inspector-row";
-  const name = document.createElement("span");
-  name.textContent = label;
-  const value = document.createElement("strong");
-  value.textContent = detail;
-  row.append(name, value);
-  return row;
+const captureOriginal = (article: HTMLElement): OriginalSnapshot => {
+  // Measure with the original visibility, then restore the loading mask before the next paint.
+  const { dataset } = document.documentElement;
+  const ready = dataset.wmReady;
+  dataset.wmReady = "true";
+  try {
+    const targets = article.querySelectorAll("h2, h3, h4, p, li, img, table, figure, pre, blockquote, .mwe-math-element, .reference, .infobox, .ambox, .thumb");
+    const controls = document.querySelectorAll(hiddenUi.map(([, selector]) => selector).join(", "));
+    return {
+      ...collectContentMetrics(article),
+      visibleElements: [...targets].filter(isVisible),
+      visibleUiElements: new Set([...controls].filter(isVisible)),
+    };
+  } finally {
+    if (ready === undefined) delete dataset.wmReady;
+    else dataset.wmReady = ready;
+  }
 };
 
-const createInspectorSection = (title: string, rows: readonly HTMLElement[]): HTMLElement | null => {
-  if (!rows.length) return null;
-  const section = document.createElement("section");
-  const heading = document.createElement("h3");
-  heading.textContent = title;
-  section.append(heading, ...rows);
-  return section;
+const row = (label: string, detail: string, warning = false): HTMLElement =>
+  element("div", warning ? "wm-inspector-warning" : "wm-inspector-row",
+    element("span", "", label), element("strong", "", detail),
+  );
+
+const locatorRow = (node: Element, article: HTMLElement, noText: string): HTMLElement => {
+  const id = node.id ? `#${node.id}` : "";
+  const classes = [...node.classList].map((name) => `.${name}`).join("");
+  const detail = `${node.tagName.toLowerCase()}${id}${classes}`;
+  const locator = createButton("wm-inspector-warning wm-inspector-locator", `${detail}: ${node.textContent?.trim().slice(0, 72) || noText}`);
+  locator.addEventListener("click", () => {
+    let target: Element | null = node;
+    while (target && !isVisible(target)) target = target.parentElement;
+    const highlighted = target || article;
+    highlighted.scrollIntoView({ behavior: "smooth", block: "center" });
+    highlighted.classList.add("wm-inspector-highlight");
+    window.setTimeout(() => highlighted.classList.remove("wm-inspector-highlight"), 1800);
+  });
+  return element("div", "", locator);
 };
 
-export const createInspector = (
-  article: HTMLElement,
-  originalMetrics: ContentMetrics,
-  labels: Messages,
-): InspectorControls => {
-  let text = labels.inspector;
-  const button = createButton(text.button, "wm-inspector-toggle");
-  const panel = document.createElement("aside");
-  panel.className = "wm-inspector";
-  panel.hidden = true;
-  panel.setAttribute("aria-label", text.panel);
-  button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-controls", "wm-inspector");
+const createReport = (article: HTMLElement, original: OriginalSnapshot, text: InspectorText): HTMLElement[] => {
+  const current = collectContentMetrics(article);
+  const warnings: HTMLElement[] = [];
+  if (original.text !== current.text) warnings.push(row(text.articleText, text.textChanged, true));
+  const metrics = metricKeys.map((key) => {
+    const before = original.counts[key];
+    const after = current.counts[key];
+    if (before !== after) warnings.push(row(text.metrics[key], `${before} → ${after}`, true));
+    return row(text.metrics[key], `${before} / ${after}`);
+  });
+  original.visibleElements.forEach((node) => {
+    if (!isVisible(node)) warnings.push(locatorRow(node, article, text.noText));
+  });
+  article.querySelectorAll("img").forEach((image) => {
+    if (image.complete && !image.naturalWidth) warnings.push(row(text.image, image.alt || image.currentSrc || text.imageFailed, true));
+  });
+  if (current.documentWidth > current.viewportWidth && original.documentWidth <= original.viewportWidth) {
+    warnings.push(row(text.pageWidth, `${current.documentWidth}px > ${current.viewportWidth}px`, true));
+  }
+  const expected = hiddenUi.flatMap(([label, selector]) => {
+    const count = [...document.querySelectorAll(selector)].filter((node) => original.visibleUiElements.has(node) && !isVisible(node)).length;
+    return count ? [row(text.hiddenUi[label], String(count))] : [];
+  });
+
+  const summary = element("p", "wm-inspector-summary", warnings.length ? text.reviewCount(warnings.length) : text.intact);
+  if (warnings.length) summary.classList.add("is-warning");
+  const section = (title: string, rows: HTMLElement[]) => rows.length
+    ? [element("section", "", element("h3", "", title), ...rows)] : [];
+  return [summary, ...section(text.review, warnings), ...section(text.hiddenControls, expected), ...section(text.comparison, metrics)];
+};
+
+export const createInspector = (article: HTMLElement): InspectorControls => {
+  const original = captureOriginal(article);
+  const button = createButton("wm-inspector-toggle");
+  const title = element("h2");
+  const close = createButton("wm-inspector-close");
+  const header = element("header", "", title, close);
+  const panel = element("aside", "wm-inspector", header);
   panel.id = "wm-inspector";
+  button.setAttribute("aria-controls", panel.id);
 
-  const panelHeader = document.createElement("header");
-  const panelTitle = document.createElement("h2");
-  panelTitle.textContent = text.title;
-  const close = createButton(text.close, "wm-inspector-close");
-  close.addEventListener("click", () => {
+  const hide = (): void => {
     panel.hidden = true;
-    button.setAttribute("aria-expanded", "false");
+    button.ariaExpanded = "false";
+  };
+  const updateLanguage = (text: InspectorText): void => {
+    button.textContent = text.button;
+    panel.ariaLabel = text.panel;
+    title.textContent = text.title;
+    close.textContent = text.close;
+    const show = (): void => {
+      panel.hidden = false;
+      button.ariaExpanded = "true";
+      panel.replaceChildren(header, ...createReport(article, original, text));
+    };
+    button.onclick = () => panel.hidden ? show() : hide();
+    if (!panel.hidden) show();
+  };
+
+  hide();
+  close.addEventListener("click", () => {
+    hide();
     button.focus();
   });
-  panelHeader.append(panelTitle, close);
-
-  const renderReport = (): void => {
-    const current = collectContentMetrics(article);
-    const warnings: HTMLElement[] = [];
-    const expected: HTMLElement[] = [];
-    if (originalMetrics.text !== current.text) {
-      warnings.push(createInspectorRow(text.articleText, text.textChanged, true));
-    }
-    metricKeys.forEach((key) => {
-      const before = originalMetrics.counts[key];
-      const after = current.counts[key];
-      if (before !== after) warnings.push(createInspectorRow(text.metrics[key], `${before} → ${after}`, true));
-    });
-    originalMetrics.visibleElements.forEach((element) => {
-      if (!isVisible(element)) {
-        const detail = `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""}${element.className && typeof element.className === "string" ? `.${element.className.trim().replace(/\s+/g, ".")}` : ""}`;
-        const row = document.createElement("div");
-        const locator = createButton(`${detail}: ${element.textContent?.trim().slice(0, 72) || text.noText}`, "wm-inspector-warning wm-inspector-locator");
-        locator.addEventListener("click", () => {
-          let target: Element | null = element;
-          while (target && !isVisible(target)) target = target.parentElement;
-          const highlighted = target || article;
-          highlighted.scrollIntoView({ behavior: "smooth", block: "center" });
-          highlighted.classList.add("wm-inspector-highlight");
-          window.setTimeout(() => highlighted.classList.remove("wm-inspector-highlight"), 1800);
-        });
-        row.append(locator);
-        warnings.push(row);
-      }
-    });
-    [...article.querySelectorAll<HTMLImageElement>("img")]
-      .filter((image) => image.complete && image.naturalWidth === 0)
-      .forEach((image) => warnings.push(createInspectorRow(text.image, image.alt || image.currentSrc || text.imageFailed, true)));
-    if (current.documentWidth > current.viewportWidth && originalMetrics.documentWidth <= originalMetrics.viewportWidth) {
-      warnings.push(createInspectorRow(text.pageWidth, `${current.documentWidth}px > ${current.viewportWidth}px`, true));
-    }
-    hiddenUi.forEach(([label, selector]) => {
-      const count = [...document.querySelectorAll(selector)].filter((element) => originalMetrics.visibleUiElements.includes(element) && !isVisible(element)).length;
-      if (count) expected.push(createInspectorRow(text.hiddenUi[label], `${count}`));
-    });
-
-    const summary = document.createElement("p");
-    summary.className = warnings.length ? "wm-inspector-summary is-warning" : "wm-inspector-summary";
-    summary.textContent = warnings.length
-      ? text.reviewCount(warnings.length)
-      : text.intact;
-    const metrics = metricKeys.map((key) =>
-      createInspectorRow(text.metrics[key], `${originalMetrics.counts[key]} / ${current.counts[key]}`));
-    const warningSection = createInspectorSection(text.review, warnings);
-    const hiddenSection = createInspectorSection(text.hiddenControls, expected);
-    const metricsSection = createInspectorSection(text.comparison, metrics);
-    panel.replaceChildren(panelHeader, summary, ...[warningSection, hiddenSection, metricsSection].filter((node): node is HTMLElement => node !== null));
-  };
-
-  button.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;
-    button.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!panel.hidden) renderReport();
-  });
-  panel.append(panelHeader);
-  const updateLanguage = (messages: Messages): void => {
-    text = messages.inspector;
-    button.textContent = text.button;
-    panel.setAttribute("aria-label", text.panel);
-    panelTitle.textContent = text.title;
-    close.textContent = text.close;
-    if (!panel.hidden) renderReport();
-  };
-  return { button, panel, updateLanguage };
+  return { button, panel, hide, updateLanguage };
 };

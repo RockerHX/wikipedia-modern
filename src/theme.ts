@@ -1,34 +1,19 @@
-import type { InspectorControls } from "./inspector";
-import type { DevelopmentControls } from "./ui";
+import type { ReadingView } from "./ui";
 
 type Theme = "dark" | "light";
 
-type ThemeControlOptions = {
-  body: HTMLElement;
-  root: HTMLElement;
-  themeButton: HTMLButtonElement;
-  originalButton: HTMLButtonElement;
-  restoreButton: HTMLButtonElement;
-  originalTheme: readonly string[];
-  development: DevelopmentControls | null;
-  inspector: InspectorControls | null;
-  savedTheme: unknown;
-};
+export const connectThemeControls = (view: ReadingView, savedTheme: unknown): void => {
+  const { body, documentElement: root } = document;
+  const { themeButton, originalButton, restoreButton, inToolbar } = view;
+  const originalTheme = [...root.classList].filter((name) => name.startsWith("skin-theme-clientpref-"));
 
-export const connectThemeControls = ({
-  body,
-  root,
-  themeButton,
-  originalButton,
-  restoreButton,
-  originalTheme,
-  development,
-  inspector,
-  savedTheme,
-}: ThemeControlOptions): void => {
-  const applyTheme = (theme: Theme): void => {
+  const setSiteTheme = (...classes: string[]): void => {
     root.classList.remove("skin-theme-clientpref-day", "skin-theme-clientpref-night", "skin-theme-clientpref-os");
-    root.classList.add(`skin-theme-clientpref-${theme === "dark" ? "night" : "day"}`);
+    root.classList.add(...classes);
+  };
+
+  const applyTheme = (theme: Theme): void => {
+    setSiteTheme(`skin-theme-clientpref-${theme === "dark" ? "night" : "day"}`);
     body.dataset.wmTheme = theme;
     themeButton.textContent = theme === "dark" ? "☀" : "☾";
   };
@@ -40,36 +25,21 @@ export const connectThemeControls = ({
     void chrome.storage.local.set({ theme });
   });
 
-  const showOriginal = (keepSwitcher: boolean): void => {
-    const scroll = { x: window.scrollX, y: window.scrollY };
-    if (inspector) inspector.panel.hidden = true;
-    inspector?.button.setAttribute("aria-expanded", "false");
-    body.classList.remove("wm-active");
-    root.classList.remove("skin-theme-clientpref-day", "skin-theme-clientpref-night", "skin-theme-clientpref-os");
-    root.classList.add(...originalTheme);
-    restoreButton.hidden = keepSwitcher;
-    if (!keepSwitcher) restoreButton.focus();
-    if (development) {
-      development.originalButton.disabled = true;
-      development.modernButton.disabled = false;
+  const switchView = (modern: boolean): void => {
+    const { scrollX, scrollY } = window;
+    if (modern) applyTheme(body.dataset.wmTheme === "light" ? "light" : "dark");
+    else setSiteTheme(...originalTheme);
+    body.classList.toggle("wm-active", modern);
+    if (inToolbar) {
+      originalButton.disabled = !modern;
+      restoreButton.disabled = modern;
+    } else {
+      restoreButton.hidden = modern;
+      if (!modern) restoreButton.focus();
     }
-    requestAnimationFrame(() => window.scrollTo(scroll.x, scroll.y));
+    requestAnimationFrame(() => window.scrollTo(scrollX, scrollY));
   };
 
-  const showModern = (): void => {
-    const scroll = { x: window.scrollX, y: window.scrollY };
-    applyTheme(body.dataset.wmTheme === "light" ? "light" : "dark");
-    body.classList.add("wm-active");
-    restoreButton.hidden = true;
-    if (development) {
-      development.originalButton.disabled = false;
-      development.modernButton.disabled = true;
-    }
-    requestAnimationFrame(() => window.scrollTo(scroll.x, scroll.y));
-  };
-
-  originalButton.addEventListener("click", () => showOriginal(false));
-  restoreButton.addEventListener("click", showModern);
-  development?.originalButton.addEventListener("click", () => showOriginal(true));
-  development?.modernButton.addEventListener("click", showModern);
+  originalButton.addEventListener("click", () => switchView(false));
+  restoreButton.addEventListener("click", () => switchView(true));
 };
