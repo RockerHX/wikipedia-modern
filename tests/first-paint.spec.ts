@@ -35,9 +35,11 @@ test("正文分段解析时保留加载层，目录包含后续章节", async ({
   try {
     await page.goto("https://en.wikipedia.org/wiki/streamed", { waitUntil: "commit" });
     await expect(page.locator(".wm-loading-screen:not(.is-ready)")).toHaveCount(1);
+    await expect(page.locator("#mw-content-text")).toHaveCSS("content-visibility", "hidden");
     await expect(page.locator("body")).not.toHaveClass(/wm-active/);
     resumeParser();
     await expect(page.locator("body")).toHaveClass(/wm-active/);
+    await expect(page.locator("#mw-content-text")).toHaveCSS("content-visibility", "visible");
     await expect(page.locator(".wm-toc-link")).toHaveCount(2);
     await page.locator('.wm-toc-link[href="#later"]').click();
     await expect(page).toHaveURL(/#later$/);
@@ -45,6 +47,31 @@ test("正文分段解析时保留加载层，目录包含后续章节", async ({
   } finally {
     resumeParser();
   }
+});
+
+test("带锚点打开和刷新时保留浏览器定位所需的正文高度", async ({ page }) => {
+  const content = readFileSync("dist/content.js", "utf8");
+  const styles = readFileSync("dist/styles.css", "utf8");
+  const html = fixture
+    .replace("<p>", '<div style="height:3000px"></div><p id="target">')
+    .replace("</head>", () => `<style>${styles}</style><script>${content}</script></head>`);
+  await page.addInitScript(() => Object.defineProperty(window, "chrome", {
+    configurable: true,
+    value: { storage: { local: {
+      get: () => new Promise(resolve => window.addEventListener("resume", () => resolve({}), { once: true })),
+    } } },
+  }));
+  await page.route("https://en.wikipedia.org/wiki/test", route => route.fulfill({ body: html, contentType: "text/html" }));
+  await page.goto("https://en.wikipedia.org/wiki/test#target");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  await page.evaluate(() => {
+    history.replaceState(null, "", location.pathname);
+    window.scrollTo(0, 800);
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(800);
+  await page.evaluate(() => window.dispatchEvent(new Event("resume")));
+  await expect(page.locator("body")).toHaveClass(/wm-active/);
 });
 
 test("初始化期间遮住原始页面，准备完成后同一页面显示新版", async ({ page }) => {
@@ -262,6 +289,7 @@ test(`${mainpage ? "首页" : "词条"}初始化异常时会解除首帧遮罩`,
   await expect(page.locator("html")).toHaveAttribute("data-wm-ready", "true");
   await expect(page.locator("html")).not.toHaveClass(/wm-pending/);
   await expect(page.locator("body")).toHaveCSS("visibility", "visible");
+  await expect(page.locator("#mw-content-text")).toHaveCSS("content-visibility", "visible");
   await expect(page.locator(".wm-header")).toHaveCount(0);
   await expect(page.locator(".wm-loading-screen")).toHaveCount(0);
 });

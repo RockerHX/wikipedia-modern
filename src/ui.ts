@@ -68,7 +68,13 @@ const searchField = (type: "hidden" | "search", name: string, value = ""): HTMLI
   return field;
 };
 
-const sectionId = (heading: HTMLElement): string | undefined => heading.id || heading.querySelector("[id]")?.id;
+const headingText = (heading: HTMLElement): string => {
+  if (!heading.querySelector(".mw-editsection")) return heading.textContent.trim();
+  const copy = heading.cloneNode(true);
+  if (!(copy instanceof HTMLElement)) return "";
+  copy.querySelectorAll(".mw-editsection").forEach((node) => node.remove());
+  return copy.textContent.trim();
+};
 
 const createContents = (title: HTMLElement, article: HTMLElement) => {
   const label = element("h2");
@@ -81,26 +87,28 @@ const createContents = (title: HTMLElement, article: HTMLElement) => {
     return link;
   };
   const overview = addLink(title.id, "");
+  const sections = [{ heading: title, link: overview }];
   const headings = article.querySelectorAll<HTMLHeadingElement>("h2, h3, h4, h5, h6");
   headings.forEach((heading) => {
-    const id = sectionId(heading);
+    const id = heading.id || heading.querySelector("[id]")?.id;
     if (!id) return;
-    const copy = heading.cloneNode(true);
-    if (!(copy instanceof HTMLElement)) return;
-    copy.querySelectorAll(".mw-editsection").forEach((node) => node.remove());
-    addLink(id, copy.textContent?.trim() || id).dataset.level = heading.tagName.toLowerCase();
+    const link = addLink(id, headingText(heading) || id);
+    link.dataset.level = heading.tagName.toLowerCase();
+    sections.push({ heading, link });
   });
 
-  const sections = [title, ...headings].reverse();
-  const links = list.querySelectorAll("a");
+  let current = 0;
+  overview.ariaCurrent = "location";
   const observer = new IntersectionObserver(() => {
-    const current = sections.find((heading) => heading.getBoundingClientRect().top <= 150) || title;
-    const id = sectionId(current);
-    links.forEach((link) => {
-      link.ariaCurrent = decodeURIComponent(link.hash.slice(1)) === id ? "location" : null;
-    });
+    let next = current;
+    while (next > 0 && sections[next].heading.getBoundingClientRect().top > 150) next--;
+    while (next + 1 < sections.length && sections[next + 1].heading.getBoundingClientRect().top <= 150) next++;
+    if (next === current) return;
+    sections[current].link.ariaCurrent = null;
+    sections[next].link.ariaCurrent = "location";
+    current = next;
   }, { rootMargin: "-64px 0px -70% 0px" });
-  sections.forEach((heading) => observer.observe(heading));
+  sections.forEach(({ heading }) => observer.observe(heading));
   return { nav, label, overview };
 };
 

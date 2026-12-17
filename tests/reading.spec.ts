@@ -72,6 +72,21 @@ test("目录跳转保留中文锚点和引用，返回原版保留正文", async
   await expect(page.locator('a[href="#cite_note-1"]')).toHaveText("引用");
 });
 
+test("跨章节往返时只高亮当前目录项，跳过无锚点标题", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openArticle(page, fixture.replace("<h3>", '<h3>无锚点</h3><div style="height:600px"></div><h3>'));
+  const current = page.locator('.wm-toc-link[aria-current="location"]');
+  await expect(current).toHaveAttribute("href", "#firstHeading");
+  await page.locator("#方法").evaluate(heading => heading.scrollIntoView());
+  await expect(current).toHaveText("方法");
+  await page.locator("#研究").evaluate(heading => window.scrollBy(0, heading.getBoundingClientRect().top - 95));
+  await expect(current).toHaveText("研究");
+  await page.getByText("无锚点", { exact: true }).evaluate(heading => heading.scrollIntoView());
+  await expect(current).toHaveText("早年");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(current).toHaveAttribute("href", "#firstHeading");
+});
+
 test("顶栏搜索提交到 Wikipedia 搜索结果页并保留查询词", async ({ page }) => {
   await openArticle(page);
   const requestPromise = page.waitForRequest((request) => request.url().includes("/w/index.php"));

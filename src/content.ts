@@ -53,6 +53,11 @@ const beginFirstPaint = (): (() => void) => {
 
   if (isReadingPath(location.pathname)) {
     root.classList.add("wm-pending");
+    // Fragment jumps and history restoration need the original document height.
+    const [navigation] = performance.getEntriesByType("navigation");
+    if (!location.hash && navigation instanceof PerformanceNavigationTiming && navigation.type === "navigate") {
+      root.dataset.wmDeferLayout = "true";
+    }
     if (document.body) screen = showLoading();
     else observer.observe(root, { childList: true });
 
@@ -66,6 +71,7 @@ const beginFirstPaint = (): (() => void) => {
   return () => {
     observer.disconnect();
     root.dataset.wmReady = "true";
+    delete root.dataset.wmDeferLayout;
     root.classList.remove("wm-pending");
     screen?.classList.add("is-ready");
     if (screen) window.setTimeout(() => screen?.remove(), 600);
