@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0] - 2026-12-18
+
+### Changed
+
+- Reduce startup layout work and streamline active-section tracking while preserving fragment navigation and reading position.
+- Organize article startup, reading controls and component styles into focused modules without changing the reading interface.
+- Expand regression coverage for view changes and cancelled navigation.
+
+### 中文
+
+- 减少初始化布局计算和当前章节追踪开销，保留锚点导航与阅读位置。
+- 按职责整理页面初始化、阅读控件与组件样式，保持现有阅读界面。
+- 补充视图切换及取消导航的回归测试。
+
 ## [1.2.2] - 2026-12-16
 
 ### Added
